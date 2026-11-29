@@ -12,7 +12,7 @@
     <h1>{{ section.settings.heading }}</h1>
     <p class="halloween-intro">{{ section.settings.intro }}</p>
   </header>
-  {% if is_black_friday %}<p class="bf-bundle-terms">30% off the second eligible item in the bundles below. This is separate from the site-wide 35% offer; checkout confirms eligible discounts and combination rules.</p>{% endif %}
+  {% if is_black_friday %}<p class="bf-bundle-terms">30% off the second eligible item in the bundles below. This is separate from the site-wide 40% offer; checkout confirms eligible discounts and combination rules.</p>{% endif %}
 
   {%- assign shown_bundles = 0 -%}
   <div class="halloween-bundles">
@@ -78,7 +78,7 @@
     {%- endfor -%}
 
     {%- if shown_bundles == 0 -%}
-      <p class="halloween-empty">{% if is_black_friday %}More bundles are on the way. <a href="{{ routes.all_products_collection_url }}">Shop Black Friday parts</a>.{% else %}The bundles are hiding in the dark. Check back soon.{% endif %}</p>
+      <p class="halloween-empty">{% if is_black_friday %}More bundles are on the way. <a href="{{ routes.all_products_collection_url }}">Shop Cyber Monday parts</a>.{% else %}The bundles are hiding in the dark. Check back soon.{% endif %}</p>
     {%- endif -%}
   </div>
 </main>
