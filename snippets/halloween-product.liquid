@@ -27,7 +27,7 @@
   <span class="halloween-product-price">
     {%- if product.price_varies %}From {% endif -%}
     {%- if discount -%}
-      <s>{{ starting_variant.price | money }}</s> {{ starting_variant.price | times: remaining | divided_by: 100.0 | round | money }}
+      {% render 'campaign-compare-price', price: starting_variant.price %} {{ starting_variant.price | times: remaining | divided_by: 100.0 | round | money }}
     {%- else -%}
       {{ starting_variant.price | money }}
     {%- endif -%}

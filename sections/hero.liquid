@@ -2,8 +2,8 @@
   <div class="hero-copy">
     <p class="bf-kicker">79MODS / CYBER MONDAY</p>
     <h1 id="hero-title">CYBER<br>MONDAY <em>SALE.</em></h1>
-    <p class="bf-hero-offer"><strong>40% OFF</strong> your next upgrade.</p>
-    <p class="bf-hero-terms">Automatically applied at checkout. No code needed.</p>
+    <p class="bf-hero-offer"><strong>{% render 'campaign-sitewide-percent' %}% OFF</strong> your next upgrade.</p>
+    <p class="bf-hero-terms">{% if settings.campaign_reference_totals %}Off reference totals. Final prices confirmed at checkout.{% else %}Automatically applied at checkout. No code needed.{% endif %}</p>
     <div class="bf-hero-actions">
       <a class="button bf-primary" href="#black-friday-deals">Shop Cyber Monday <span aria-hidden="true">↗</span></a>
       {% render 'configurator-link' %}
@@ -12,13 +12,13 @@
   <div class="hero-image-wrap">
     <div class="hero-image-glow" aria-hidden="true"></div>
     <img class="hero-image" src="{{ 'hero-rider.png' | asset_url }}" width="612" height="408" alt="Riders doing wheelies on electric dirt bikes" fetchpriority="high">
-    <span class="image-stamp" aria-hidden="true">40%<br>OFF</span>
+    <span class="image-stamp" aria-hidden="true">{% render 'campaign-sitewide-percent' %}%<br>OFF</span>
   </div>
   <div class="bf-hero-bottom"><span>BETTER PARTS. BETTER RIDES.</span><a href="#shop">Find your upgrade <span aria-hidden="true">↓</span></a></div>
 </section>
 
 <section class="bf-benefits" aria-label="Cyber Monday shopping benefits">
-  <span><strong>40% OFF</strong> at checkout</span>
+  <span><strong>{% render 'campaign-sitewide-percent' %}% OFF</strong> {% if settings.campaign_reference_totals %}reference totals{% else %}at checkout{% endif %}</span>
   <span>Free shipping over $150</span>
   <span>Order by 3 PM ET for same-day dispatch</span>
   <span>Parts for riders, by riders</span>

@@ -1,0 +1,2 @@
+{%- capture reference_price -%}{%- render 'campaign-reference-amount', price: price -%}{%- endcapture -%}
+<s{% if class != blank %} class="{{ class | escape }}"{% endif %}><span class="visually-hidden">{% if settings.campaign_reference_totals %}Regular total including base tax, fees and shipping: {% else %}Regular price: {% endif %}</span>{{ reference_price | plus: 0 | money }}</s>

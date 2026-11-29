@@ -8,6 +8,18 @@
     "theme_documentation_url": "https://79mods.com"
   },
   {
+    "name": "Campaign pricing",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "campaign_reference_totals",
+        "label": "Include waived base costs in crossed-out prices",
+        "default": false,
+        "info": "Adds 50% for normally charged base costs. Turn off when those costs are no longer waived."
+      }
+    ]
+  },
+  {
     "name": "Storefront experiments",
     "settings": [
       {

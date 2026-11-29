@@ -17,7 +17,7 @@
       <article class="whats-new-card whats-new-sale">
         <div class="whats-new-visual">
           <span class="whats-new-label">CYBER MONDAY IS HERE</span>
-          <div class="whats-new-discount" aria-hidden="true">40<span>%<small>OFF</small></span></div>
+          <div class="whats-new-discount" aria-hidden="true">{% render 'campaign-sitewide-percent' %}<span>%<small>OFF</small></span></div>
           {%- if wheels.featured_image -%}
             <img class="whats-new-wheels" src="{{ wheels.featured_image | image_url: width: 800 }}" alt="{{ wheels.featured_image.alt | default: wheels.title | escape }}" width="800" height="{{ 800 | divided_by: wheels.featured_image.aspect_ratio | round }}">
           {%- endif -%}
@@ -25,7 +25,7 @@
         <div class="whats-new-copy">
           <p class="whats-new-kicker">THE DEALS + THE SALES</p>
           <h3>BIG UPGRADES.<br>BETTER PRICES.</h3>
-          <p>Save 40% automatically at checkout. Wheels, brakes, lights, frame guards, and more. No code needed.</p>
+          <p>Save {% render 'campaign-sitewide-percent' %}% {% if settings.campaign_reference_totals %}off reference totals{% else %}automatically at checkout{% endif %}. Wheels, brakes, lights, frame guards, and more.</p>
           <div class="whats-new-actions">
             <a class="button button-dark" href="{{ routes.all_products_collection_url }}">Shop Cyber Monday <span aria-hidden="true">&#8599;</span></a>
             {% render 'black-friday-bundle-link', label: 'Explore bundles' %}
@@ -42,11 +42,11 @@
         <div class="whats-new-copy">
           <p class="whats-new-kicker">JUST DROPPED</p>
           <h3>YOZMA IN10<br>FRAME GUARDS.</h3>
-          <p>Our new Yozma IN10 frame guards are in stock now. Save 40% automatically at checkout.</p>
+          <p>Our new Yozma IN10 frame guards are in stock now. Save {% render 'campaign-sitewide-percent' %}% {% if settings.campaign_reference_totals %}off reference totals{% else %}automatically at checkout{% endif %}.</p>
           <div class="whats-new-actions">
             <a class="button button-dark" href="{{ arrival.url }}">Shop the new arrival <span aria-hidden="true">&#8599;</span></a>
           </div>
-          <p class="whats-new-note">{% if arrival.price_varies %}From {{ arrival.price_min | money }}{% else %}{{ arrival.price | money }}{% endif %} · Product availability varies.</p>
+          <div class="whats-new-note">{% render 'campaign-product-price', price: arrival.price, varies: arrival.price_varies %}<p>Product availability varies.</p></div>
         </div>
       </article>
     </div>

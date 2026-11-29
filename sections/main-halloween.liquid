@@ -12,7 +12,7 @@
     <h1>{{ section.settings.heading }}</h1>
     <p class="halloween-intro">{{ section.settings.intro }}</p>
   </header>
-  {% if is_black_friday %}<p class="bf-bundle-terms">50% off the second eligible item in the bundles below. This is separate from the site-wide 40% offer; checkout confirms eligible discounts and combination rules.</p>{% endif %}
+  {% if is_black_friday %}<p class="bf-bundle-terms">50% off the second eligible item in the bundles below. This is separate from the sitewide {% render 'campaign-sitewide-percent' %}% {% if settings.campaign_reference_totals %}reference comparison{% else %}offer{% endif %}; checkout confirms eligible discounts and combination rules.</p>{% endif %}
 
   {%- assign shown_bundles = 0 -%}
   <div class="halloween-bundles">
@@ -55,7 +55,13 @@
             </div>
             <div class="halloween-plus" aria-hidden="true">+</div>
             <div class="halloween-side" data-side="get">
-              <h3><span>Get</span> any one {{ discount }}% off</h3>
+              <div class="halloween-side-heading">
+                <h3><span>Get</span> any one {{ discount }}% off</h3>
+                {% if settings.campaign_reference_totals %}
+                  {%- capture help_id -%}bundle-price-help-{{ section.id }}-{{ block.id }}{%- endcapture -%}
+                  {% render 'campaign-compare-help', id: help_id %}
+                {% endif %}
+              </div>
               <div class="halloween-products">{{ get_html }}</div>
             </div>
           </div>
@@ -86,6 +92,7 @@
 <script>
   (() => {
     const money = (cents) => new Intl.NumberFormat(undefined, { style: 'currency', currency: {{ cart.currency.iso_code | json }} }).format(cents / 100);
+    {% render 'campaign-compare-price-js' %}
 
     document.querySelectorAll('[data-halloween-bundle]').forEach((form) => {
       const discount = Number(form.dataset.discount) || 0;
@@ -113,7 +120,7 @@
         button.disabled = !(buy && get);
         if (buy && get) {
           const salePrice = Math.round(get.price * (100 - discount) / 100);
-          summary.innerHTML = `<strong>${buy.title}</strong> + <strong>${get.title}</strong><br>Total: <s>${money(buy.price + get.price)}</s> ${money(buy.price + salePrice)}`;
+          summary.innerHTML = `<strong>${buy.title}</strong> + <strong>${get.title}</strong><br>Total: <s><span class="visually-hidden">${referencePriceLabel}</span>${money(referencePrice(buy.price + get.price))}</s> ${money(buy.price + salePrice)}`;
         } else {
           summary.textContent = `Pick one to buy and one to get ${discount}% off.`;
         }

@@ -135,7 +135,7 @@
             {% endif %}
             <span class="favorite-arrow" aria-hidden="true">↗</span>
           </div>
-          <div class="favorite-details"><div><h3>{{ product.title }}</h3><span>{{ product.type | default: 'Rider favorite' }}</span></div><strong>{{ product.price | money }}</strong></div>
+          <div class="favorite-details"><div><h3>{{ product.title }}</h3><span>{{ product.type | default: 'Rider favorite' }}</span></div>{% render 'campaign-product-price', price: product.price, varies: product.price_varies %}</div>
           <span class="favorite-cta">View product <span aria-hidden="true">↗</span></span>
         </a>
       {% endfor %}

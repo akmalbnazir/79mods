@@ -10,6 +10,7 @@
 {
   "current": {
     "enable_depth_ui": true,
+    "campaign_reference_totals": true,
     "content_for_index": [],
     "blocks": {
       "15683396631634586217": {

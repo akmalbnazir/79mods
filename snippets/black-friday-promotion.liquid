@@ -1,16 +1,16 @@
 {%- if placement == 'announcement' -%}
-  <a class="announcement-thanksgiving announcement-black-friday" href="{{ routes.all_products_collection_url }}"><strong>CYBER MONDAY SALE</strong><span>40% off automatically at checkout</span></a>
+  <a class="announcement-thanksgiving announcement-black-friday" href="{{ routes.all_products_collection_url }}"><strong>CYBER MONDAY SALE</strong><span>{% render 'campaign-sitewide-percent' %}% off {% if settings.campaign_reference_totals %}reference totals{% else %}automatically at checkout{% endif %}</span></a>
 {%- elsif placement == 'cart' -%}
   <aside class="checkout-sale-note" aria-label="Cyber Monday sale">
-    <strong>Cyber Monday: 40% off at checkout</strong>
-    <span>Automatically applied. No code needed.</span>
+    <strong>Cyber Monday: {% render 'campaign-sitewide-percent' %}% off{% if settings.campaign_reference_totals %} reference totals{% else %} at checkout{% endif %}</strong>
+    <span>{% if settings.campaign_reference_totals %}Cart and checkout use Shopify prices and eligible discounts.{% else %}Automatically applied. No code needed.{% endif %}</span>
   </aside>
 {%- else -%}
   <aside class="thanksgiving-promotion bf-promotion" aria-label="Cyber Monday sale">
     <div class="thanksgiving-promotion-copy">
       <p class="thanksgiving-promotion-label">79MODS / CYBER MONDAY</p>
-      <h2>Better parts. <span>40% off.</span></h2>
-      <p>Automatically applied at checkout. No code needed.</p>
+      <h2>Better parts. <span>{% render 'campaign-sitewide-percent' %}% off.</span></h2>
+      <p>{% if settings.campaign_reference_totals %}Off reference totals. Final prices confirmed at checkout.{% else %}Automatically applied at checkout. No code needed.{% endif %}</p>
     </div>
     <div class="thanksgiving-promotion-actions">
       <a class="button thanksgiving-shop" href="{{ routes.all_products_collection_url }}">Shop Cyber Monday <span aria-hidden="true">↗</span></a>

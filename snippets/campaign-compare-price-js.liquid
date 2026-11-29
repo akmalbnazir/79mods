@@ -1,0 +1,4 @@
+const includeReferenceCosts = {{ settings.campaign_reference_totals | json }};
+const referencePrice = (price) => CampaignPricing.referencePrice(price, includeReferenceCosts);
+const discountedReferencePrice = (price, discount) => CampaignPricing.discountedReferencePrice(price, discount, includeReferenceCosts);
+const referencePriceLabel = CampaignPricing.referencePriceLabel(includeReferenceCosts);

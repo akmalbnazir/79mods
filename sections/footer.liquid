@@ -1,5 +1,5 @@
 <footer class="site-footer bf-footer">
   <div class="bf-footer-brand"><a href="{{ routes.root_url }}">79MODS</a><p>Parts for the long way home.</p><span class="footer-year">© 79MODS {{ 'now' | date: '%Y' }}</span></div>
-  <div class="bf-footer-sale"><p>CYBER MONDAY SALE</p><strong>40% OFF.</strong><span>Automatically applied at checkout.<br>No code needed.</span></div>
+  <div class="bf-footer-sale"><p>CYBER MONDAY SALE</p><strong>{% render 'campaign-sitewide-percent' %}% OFF.</strong><span>{% if settings.campaign_reference_totals %}Off reference totals.<br>Final prices at checkout.{% else %}Automatically applied at checkout.<br>No code needed.{% endif %}</span></div>
   <nav class="bf-footer-links" aria-label="Footer navigation"><a href="{{ routes.all_products_collection_url }}">Shop Cyber Monday <span aria-hidden="true">↗</span></a>{% render 'black-friday-bundle-link' %}{% render 'configurator-link' %}<a href="{{ pages['about-us'].url }}?view=help">Customer support <span aria-hidden="true">↗</span></a></nav>
 </footer>

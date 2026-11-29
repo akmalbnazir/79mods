@@ -21,7 +21,7 @@
       </a>
     {%- endfor -%}
   </div>
-  <p class="bf-deals-note">Selected product combinations only. Bundle offers are separate from the site-wide 40% promotion; checkout confirms eligible discounts.</p>
+  <p class="bf-deals-note">Selected product combinations only. Bundle offers are separate from the sitewide {% render 'campaign-sitewide-percent' %}% {% if settings.campaign_reference_totals %}reference comparison{% else %}promotion{% endif %}; checkout confirms eligible discounts.</p>
 </section>
 {% schema %}
 { "name": "Cyber Monday bundles", "settings": [] }

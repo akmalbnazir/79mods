@@ -50,11 +50,15 @@
   transform: perspective(900px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
   transition: transform .22s ease-out, box-shadow .25s ease;
 }
+.bf-deal-card { position: relative; overflow: visible; }
+.bf-deal-card:has(.campaign-price-help[open]) { z-index: 5; }
+.bf-deal-card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.bf-deal-card-link:focus-visible { outline: 2px solid var(--bf-accent); outline-offset: -3px; }
 .bf-deal-card:hover, .bf-bundle-preview-card:hover {
   transform: perspective(900px) translateY(-8px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
   box-shadow: 0 22px 45px rgba(110,88,235,.2);
 }
-.bf-deal-image { position: relative; aspect-ratio: 1; background: linear-gradient(145deg, #faf7ff, #e4eaff); overflow: hidden; }
+.bf-deal-image { position: relative; aspect-ratio: 1; border-radius: var(--radius-card) var(--radius-card) 0 0; background: linear-gradient(145deg, #faf7ff, #e4eaff); overflow: hidden; }
 .bf-deal-image::after, .bf-bundle-preview-images::after {
   position: absolute; inset: 0; content: ''; pointer-events: none;
   background: radial-gradient(circle at var(--pointer-x, 50%) var(--pointer-y, 50%), rgba(138,111,255,.25), transparent 50%);
@@ -65,15 +69,23 @@
 .bf-deal-card:hover .bf-deal-image img { transform: scale(1.05); }
 .bf-deal-badge { position: absolute; top: 12px; left: 12px; padding: 7px 10px; border-radius: var(--radius-pill); background: var(--grad); color: #fff; font-size: 10px; font-weight: 700; }
 .bf-deal-arrow { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; display: grid; place-items: center; background: var(--grad); color: #fff; border-radius: 50%; }
-.bf-deal-info { display: flex; flex-direction: column; flex: 1; padding: 20px; }
+.bf-deal-info { display: flex; flex-direction: column; flex: 1; padding: 20px; border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .bf-deal-info h3 { min-height: 44px; margin: 0 0 16px; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
 .bf-deal-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-top: auto; }
+.bf-deal-price-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.bf-deal-card .campaign-price-help { z-index: 2; }
+.bf-deal-card:nth-child(4n + 1) .campaign-price-help-content { left: 0; right: auto; }
 .bf-deal-info > strong { margin-top: auto; }
 .bf-deal-fitment { margin: -8px 0 16px; font-size: 11px; line-height: 1.5; color: var(--muted); }
 .bf-deal-prices strong { font-family: var(--display); font-size: 28px; }
 .bf-deal-prices s { color: var(--muted); font-size: 12px; }
 .bf-deal-info p { margin: 5px 0 0; font-size: 11px; color: var(--muted); }
 .bf-deals-note { margin: 20px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.campaign-price-help { position: relative; z-index: 2; display: inline-flex; flex: none; vertical-align: middle; }
+.campaign-price-help-trigger { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid currentColor; border-radius: 50%; color: var(--bf-accent); font: inherit; font-size: 12px; font-weight: 700; line-height: 1; list-style: none; cursor: pointer; }
+.campaign-price-help-trigger::-webkit-details-marker { display: none; }
+.campaign-price-help-trigger:focus-visible { outline: 2px solid var(--bf-accent); outline-offset: 3px; }
+.campaign-price-help-content { position: absolute; right: 0; bottom: 100%; z-index: 10; width: min(240px, calc(50vw + 20px)); padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--ink); background: #fff; box-shadow: 0 8px 24px rgba(33,23,46,.18); font-size: 12px; font-weight: 400; line-height: 1.5; text-align: left; }
 .bf-bundle-preview { margin: 0 2vw; border-radius: var(--radius-panel); background: linear-gradient(135deg, rgba(213,205,255,.45), rgba(255,219,240,.45)); }
 .bf-bundle-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .bf-bundle-preview-images { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 8px; padding: 14px; min-height: 170px; background: linear-gradient(145deg, #faf7ff, #e4eaff); }
@@ -143,6 +155,8 @@
 }
 @media (max-width: 900px) {
   .bf-deal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bf-deal-card:nth-child(odd) .campaign-price-help-content { left: 0; right: auto; }
+  .bf-deal-card:nth-child(even) .campaign-price-help-content { left: auto; right: 0; }
   .bf-section-heading { align-items: start; }
   .bf-build { gap: 30px; }
   .bf-bundle-page .halloween-bundle-body { grid-template-columns: 1fr; }
