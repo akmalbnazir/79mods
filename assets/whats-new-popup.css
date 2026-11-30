@@ -35,6 +35,12 @@ html.whats-new-open { overflow: hidden; }
 .whats-new-copy { padding: 26px; }
 .whats-new-copy h3 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 42px); line-height: 1.05; letter-spacing: -.025em; }
 .whats-new-copy > p:not(.whats-new-kicker) { line-height: 1.55; }
+.whats-new-countdowns { margin: 12px 0 18px; }
+.whats-new-countdowns[hidden] { display: none; }
+.whats-new-countdown { padding: 14px; border: 1px solid #dcd2f5; border-radius: 16px; background: #f5f1ff; }
+.whats-new-countdown p { margin: 0 0 8px; font-size: 12px; font-weight: 800; }
+.whats-new-countdown-value { display: block; color: #5738a2; font-size: clamp(22px, 2.5vw, 32px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.whats-new-countdown small { display: block; margin-top: 8px; color: #605b6c; font-size: 11px; line-height: 1.5; }
 .whats-new-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .whats-new-actions .button { min-width: 0; max-width: 100%; justify-content: space-between; gap: 14px; }
 .whats-new-copy .whats-new-note { margin: 16px 0 0; font-size: 12px; color: #605b6c; }
