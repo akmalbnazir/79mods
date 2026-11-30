@@ -13,7 +13,7 @@
         {%- assign available_variants = deal.variants | where: 'available', true | sort: 'price' -%}
         {%- assign available_variant = available_variants | first -%}
         {%- assign deal_price = available_variant.price | default: deal.price -%}
-        {%- assign checkout_price = deal_price | times: 60.0 | divided_by: 100 | round -%}
+        {%- assign checkout_price = deal_price | times: 55.0 | divided_by: 100 | round -%}
         {%- capture help_id -%}deal-price-help-{{ section.id }}-{{ forloop.index }}{%- endcapture -%}
         <div class="bf-deal-card" data-base-price="{{ deal_price }}" data-checkout-price="{{ checkout_price }}">
           <a class="bf-deal-card-link" href="{{ deal.url }}" aria-label="{{ deal.title | escape }}" aria-describedby="bf-deal-prices-{{ section.id }}-{{ forloop.index }}"></a>
@@ -29,14 +29,14 @@
                 <span class="bf-deal-price-values" id="bf-deal-prices-{{ section.id }}-{{ forloop.index }}">{% if settings.campaign_reference_totals %}{% render 'campaign-product-price', price: deal_price, varies: deal.price_varies %}{% else %}<strong>{% if deal.price_varies %}From {% endif %}{{ checkout_price | money }}</strong>{% render 'campaign-compare-price', price: deal_price %}{% endif %}</span>
                 {% if settings.campaign_reference_totals %}{% render 'campaign-compare-help', id: help_id %}{% endif %}
               </div>
-              {% unless settings.campaign_reference_totals %}<p class="bf-deal-price-label">With 40% off at checkout</p>{% endunless %}
+              {% unless settings.campaign_reference_totals %}<p class="bf-deal-price-label">With 45% off at checkout</p>{% endunless %}
               {% unless deal.available %}<p>View product availability</p>{% endunless %}
           </div>
         </div>
       {%- endif -%}
     {%- endfor -%}
   </div>
-  <p class="bf-deals-note">{% if settings.campaign_reference_totals %}60% off the crossed-out reference total equals 40% off the original product price. Cart and checkout use Shopify prices and eligible discounts.{% else %}Advertised checkout prices reflect the 40% offer. Shipping and taxes calculated at checkout.{% endif %}</p>
+  <p class="bf-deals-note">{% if settings.campaign_reference_totals %}45% off the crossed-out reference total. Checkout applies the 45% Shopify discount to the original product price; checkout confirms eligible offers.{% else %}Advertised checkout prices reflect the 45% Shopify offer. Shipping and taxes calculated at checkout.{% endif %}</p>
 </section>
 {% schema %}
 { "name": "Cyber Monday deal picks", "settings": [] }

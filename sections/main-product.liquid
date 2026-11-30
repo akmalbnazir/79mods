@@ -29,7 +29,7 @@
       {% if settings.campaign_reference_totals %}
         {%- capture help_id -%}product-price-help-{{ section.id }}{%- endcapture -%}
         <div class="product-reference-help" data-reference-price-note>{% render 'campaign-compare-help', id: help_id %}</div>
-        <p class="product-price-comparison" data-comparison-price-note>60% off the reference equals 40% off the product price: <span data-product-base-price>{{ current_variant.price | money }}</span>. Checkout applies eligible discounts.</p>
+        <p class="product-price-comparison" data-comparison-price-note>{% render 'campaign-sitewide-percent' %}% off the reference total. Shopify applies its {% render 'campaign-sitewide-percent' %}% discount to the product price: <span data-product-base-price>{{ current_variant.price | money }}</span>.</p>
       {% endif %}
     </div>
     {% render 'thanksgiving-promotion', placement: 'cart' %}
