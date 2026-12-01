@@ -7,7 +7,7 @@
       <div>
         <p class="whats-new-kicker">79MODS / THE LATEST</p>
         <h2 id="whats-new-title-{{ section.id }}">WHAT'S <span>NEW.</span></h2>
-        <p>Fresh arrivals. Cyber Monday deals. All in one place.</p>
+        <p>Extended Cyber Monday sale, today only. Fresh arrivals and deals, all in one place.</p>
       </div>
       <button class="whats-new-close" type="button" data-whats-new-close aria-label="Close What's New popup" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
@@ -16,7 +16,7 @@
     <div class="whats-new-grid">
       <article class="whats-new-card whats-new-sale">
         <div class="whats-new-visual">
-          <span class="whats-new-label">CYBER MONDAY IS HERE</span>
+          <span class="whats-new-label">EXTENDED CYBER MONDAY SALE / TODAY ONLY</span>
           <div class="whats-new-discount" aria-hidden="true">{% render 'campaign-sitewide-percent' %}<span>%<small>OFF</small></span></div>
           {%- if wheels.featured_image -%}
             <img class="whats-new-wheels" src="{{ wheels.featured_image | image_url: width: 800 }}" alt="{{ wheels.featured_image.alt | default: wheels.title | escape }}" width="800" height="{{ 800 | divided_by: wheels.featured_image.aspect_ratio | round }}">
@@ -26,15 +26,15 @@
           <p class="whats-new-kicker">THE DEALS + THE SALES</p>
           <div class="whats-new-countdowns" data-whats-new-countdowns hidden>
             <div class="whats-new-countdown">
-              <p id="whats-new-sale-timer-{{ section.id }}" data-whats-new-sale-label>Cyber Monday ends in</p>
+              <p id="whats-new-sale-timer-{{ section.id }}" data-whats-new-sale-label>Extended Cyber Monday ends in</p>
               <span class="whats-new-countdown-value" role="timer" aria-live="off" aria-labelledby="whats-new-sale-timer-{{ section.id }}" data-whats-new-sale-countdown></span>
-              <small>Ends at midnight EST, after November 30.</small>
+              <small>Ends at midnight EST, after December 1.</small>
             </div>
           </div>
           <h3>BIG UPGRADES.<br>BETTER PRICES.</h3>
           <p>Save {% render 'campaign-sitewide-percent' %}% {% if settings.campaign_reference_totals %}off reference totals{% else %}automatically at checkout{% endif %}. Wheels, brakes, lights, frame guards, and more.</p>
           <div class="whats-new-actions">
-            <a class="button button-dark" href="{{ routes.all_products_collection_url }}">Shop Cyber Monday <span aria-hidden="true">&#8599;</span></a>
+            <a class="button button-dark" href="{{ routes.all_products_collection_url }}">Shop Extended Cyber Monday <span aria-hidden="true">&#8599;</span></a>
             {% render 'black-friday-bundle-link', label: 'Explore bundles' %}
           </div>
           <p class="whats-new-note">Shipping and taxes calculated at checkout. Product availability varies.</p>

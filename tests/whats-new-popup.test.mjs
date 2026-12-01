@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const script = readFileSync(new URL('../assets/whats-new-popup.js', import.meta.url), 'utf8');
 const markup = readFileSync(new URL('../sections/whats-new-popup.liquid', import.meta.url), 'utf8');
-const end = Date.parse('2026-12-01T00:00:00-05:00');
+const end = Date.parse('2026-12-02T00:00:00-05:00');
 const hour = 60 * 60 * 1000;
 
 function fixture({ now = end - 24 * hour, dismissed = false, designMode = false } = {}) {
@@ -73,17 +73,18 @@ function fixture({ now = end - 24 * hour, dismissed = false, designMode = false 
   return { popup, container, sale, label, intervals, classes, storage, tick, load, unload };
 }
 
-test('popup contains only the Cyber Monday countdown', () => {
+test('popup promotes an extended Cyber Monday sale and has no shipping timer', () => {
   assert.match(markup, /data-whats-new-sale-countdown/);
-  assert.match(markup, /Ends at midnight EST, after November 30\./);
+  assert.match(markup, /EXTENDED CYBER MONDAY SALE \/ TODAY ONLY/);
+  assert.match(markup, /Ends at midnight EST, after December 1\./);
   assert.doesNotMatch(markup, /data-whats-new-shipping-countdown|Shipping timer/i);
 });
 
-test('sale counts down to the end of November 30 EST', () => {
+test('sale counts down to the end of December 1 EST', () => {
   const { container, sale, label, tick } = fixture();
   assert.equal(container.hidden, false);
   assert.equal(sale.textContent, '24:00:00');
-  assert.equal(label.textContent, 'Cyber Monday ends in');
+  assert.equal(label.textContent, 'Extended Cyber Monday ends in');
   tick(end - 24 * hour + 1000);
   assert.equal(sale.textContent, '23:59:59');
 });
@@ -101,7 +102,7 @@ test('countdown expires at midnight EST and never resets', () => {
   assert.equal(sale.textContent, '00:00:01');
   tick(end);
   assert.equal(sale.textContent, '00:00:00');
-  assert.equal(label.textContent, 'Cyber Monday countdown ended');
+  assert.equal(label.textContent, 'Extended Cyber Monday countdown ended');
   tick(end + 9 * hour);
   assert.equal(sale.textContent, '00:00:00');
 });
@@ -118,7 +119,7 @@ test('countdown resynchronizes after throttling and is consistent across visits'
 test('a visit after the deadline shows an expired countdown', () => {
   const { sale, label } = fixture({ now: end + hour });
   assert.equal(sale.textContent, '00:00:00');
-  assert.equal(label.textContent, 'Cyber Monday countdown ended');
+  assert.equal(label.textContent, 'Extended Cyber Monday countdown ended');
 });
 
 test('closing the popup stops timers and preserves session dismissal', () => {
@@ -126,7 +127,7 @@ test('closing the popup stops timers and preserves session dismissal', () => {
   assert.equal(intervals.size, 1);
   popup.close();
   assert.equal(intervals.size, 0);
-  assert.equal(storage.get('79mods-whats-new-cyber-monday-45-timers-v1'), '1');
+  assert.equal(storage.get('79mods-whats-new-extended-cyber-monday-2026-12-01-v1'), '1');
   assert.equal(classes.has('whats-new-open'), false);
 });
 

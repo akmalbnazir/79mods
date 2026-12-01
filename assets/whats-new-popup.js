@@ -1,6 +1,6 @@
 (() => {
-  const key = '79mods-whats-new-cyber-monday-45-timers-v1';
-  const saleEnds = Date.parse('2026-12-01T00:00:00-05:00');
+  const key = '79mods-whats-new-extended-cyber-monday-2026-12-01-v1';
+  const saleEnds = Date.parse('2026-12-02T00:00:00-05:00');
   const countdownIntervals = new WeakMap();
   const stopCountdowns = (popup) => {
     const interval = countdownIntervals.get(popup);
@@ -21,7 +21,7 @@
       const minutes = Math.floor(remaining % 3600 / 60);
       const seconds = remaining % 60;
       countdown.textContent = [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
-      label.textContent = remaining > 0 ? 'Cyber Monday ends in' : 'Cyber Monday countdown ended';
+      label.textContent = remaining > 0 ? 'Extended Cyber Monday ends in' : 'Extended Cyber Monday countdown ended';
     };
     update();
     container.hidden = false;
