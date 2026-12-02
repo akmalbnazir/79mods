@@ -23,12 +23,6 @@ cartDialog.innerHTML = `
       <div class="cart-protection-options" data-cart-protection-options hidden></div>
       <div class="cart-subtotal"><span>Subtotal</span><strong data-cart-subtotal></strong></div>
       <p class="cart-shipping-note">Shipping and taxes calculated at checkout.</p>
-      <div class="cart-shipping-offer" data-shipping-offer hidden>
-        <p data-shipping-offer-status role="status" aria-live="polite"></p>
-        <p class="cart-shipping-offer-timer" data-shipping-offer-timer hidden>
-          Checkout in <strong data-shipping-offer-countdown>10:00</strong> to keep standard shipping free.
-        </p>
-      </div>
       <form class="cart-checkout-form" action="${shopifyCart ? storefrontPath('cart') : '/cart'}" method="post">
         <button class="button button-dark cart-checkout" type="submit" name="checkout" formtarget="_top">Checkout <span aria-hidden="true">↗</span></button>
       </form>
@@ -64,19 +58,10 @@ const protectionProducts = [
     description: "Protect your order against loss, theft, or damage. If something goes wrong, we'll replace or refund it."
   }
 ].filter((product) => product.id && Number(product.price) === product.expectedPrice);
-const shippingOfferState = { cartToken: null, status: 'idle', code: null, expiresAt: 0, request: null };
-let shippingOfferTimer = null;
-let bypassShippingSubmit = false;
 let appCartRoot = null;
 let appCartWasOpen = false;
-let lastShippingOfferView = null;
-const shippingOfferMarkup = `
-  <p data-shipping-offer-status role="status" aria-live="polite"></p>
-  <p class="cart-shipping-offer-timer" data-shipping-offer-timer hidden>
-    Checkout in <strong data-shipping-offer-countdown>10:00</strong> to keep standard shipping free.
-  </p>`;
 // The Section Store cart drawer renders inside its own shadow root, so theme.css does not reach it.
-const appCartOfferStyles = `
+const appCartStyles = `
   .cart-drawer .cart-body { flex: 1 1 0; min-height: 0; overflow-y: auto; }
   .cart-drawer .cart-footer { max-height: calc(100% - 110px); min-height: 0; overflow-y: auto; gap: 6px; padding: 10px 16px; }
   .cart-drawer .cart-footer > * { flex-shrink: 0; }
@@ -91,13 +76,7 @@ const appCartOfferStyles = `
   .cart-protection-coverage p { margin: 6px 0; }
   .cart-body > .cart-payment-icons,
   .cart-body > .cart-trust-badges { flex-shrink: 0; }
-  .cart-body > .cart-protection-options,
-  .cart-body > .cart-shipping-offer { flex-shrink: 0; }
-  .cart-shipping-offer { margin: 0 0 12px; padding: 12px 14px; border: 1px solid rgba(104, 69, 220, .28); border-radius: 8px; color: #18171b; background: rgba(104, 69, 220, .08); font-size: 13px; line-height: 1.5; text-align: left; }
-  .cart-shipping-offer[hidden], .cart-shipping-offer [hidden] { display: none; }
-  .cart-shipping-offer p { margin: 0; }
-  .cart-shipping-offer-timer { margin-top: 5px !important; }
-  .cart-shipping-offer strong { font-variant-numeric: tabular-nums; }
+  .cart-body > .cart-protection-options { flex-shrink: 0; }
   .cart-protection-options { margin: 0 0 16px; padding: 14px; border: 1px solid rgba(104, 69, 220, .3); border-radius: 8px; background: rgba(104, 69, 220, .06); color: #18171b; text-align: left; }
   .cart-protection-options[hidden] { display: none; }
   .cart-protection-options fieldset { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
@@ -115,14 +94,6 @@ const appCartOfferStyles = `
     .cart-footer .cart-protection-options { padding: 5px 8px; }
     .cart-footer .cart-protection-choice { min-height: 24px; }
   }`;
-
-function shippingOfferScopes() {
-  return appCartRoot ? [document, appCartRoot] : [document];
-}
-
-function shippingOfferElements(selector) {
-  return shippingOfferScopes().flatMap((scope) => [...scope.querySelectorAll(selector)]);
-}
 
 if (!shopifyCart) {
   checkoutButton.textContent = 'Checkout unavailable in preview';
@@ -272,7 +243,6 @@ function renderCart(cart) {
   renderProtectionOptions(cartDialog, cart);
   renderProtectionOptions(document, cart);
   renderProtectionOptions(appCartRoot, cart);
-  if (!items.length) setShippingOfferView('Your free-shipping offer is available when your bag has items.', false);
 
   if (!items.length) {
     const empty = document.createElement('p');
@@ -341,125 +311,19 @@ function renderCart(cart) {
   }
 }
 
-function setShippingOfferView(message, showTimer) {
-  lastShippingOfferView = { message, showTimer };
-  shippingOfferElements('[data-shipping-offer]').forEach((offer) => {
-    offer.hidden = false;
-    offer.querySelector('[data-shipping-offer-status]').textContent = message;
-    offer.querySelector('[data-shipping-offer-timer]').hidden = !showTimer;
-  });
-}
-
-function updateShippingOfferCountdown() {
-  const remaining = Math.ceil(shippingOfferState.expiresAt - Date.now() / 1000);
-  if (remaining <= 0) {
-    shippingOfferState.status = 'expired';
-    shippingOfferState.code = null;
-    if (shippingOfferTimer) window.clearInterval(shippingOfferTimer);
-    shippingOfferTimer = null;
-    setShippingOfferView('Your free-shipping offer expired. You can still check out at standard rates.', false);
-    return;
-  }
-  const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
-  const seconds = String(remaining % 60).padStart(2, '0');
-  shippingOfferElements('[data-shipping-offer-countdown]').forEach((timer) => {
-    timer.textContent = `${minutes}:${seconds}`;
-  });
-}
-
-const SHIPPING_OFFER_COUNTRIES = { US: 'the U.S.', CA: 'Canada' };
-let shippingOfferCountryRequest = null;
-
-function detectShippingOfferCountry() {
-  shippingOfferCountryRequest ||= fetch(storefrontPath('browsing_context_suggestions.json?country[enabled]=true'), {
-    headers: { Accept: 'application/json' }
-  })
-    .then((response) => (response.ok ? response.json() : null))
-    .then((result) => result?.detected_values?.country?.handle)
-    .catch(() => null)
-    .then((country) => String(country || window.Shopify?.country || 'US').toUpperCase());
-  return shippingOfferCountryRequest;
-}
-
-async function ensureShippingOffer(cart) {
-  if (!shopifyCart || !cart?.item_count || !cart.token) return;
-  if (shippingOfferState.cartToken === cart.token) {
-    if (shippingOfferState.status === 'loading') return shippingOfferState.request;
-    if (shippingOfferState.status === 'active') updateShippingOfferCountdown();
-    if (shippingOfferState.status !== 'error') return;
-  }
-
-  if (shippingOfferTimer) window.clearInterval(shippingOfferTimer);
-  Object.assign(shippingOfferState, {
-    cartToken: cart.token,
-    status: 'loading',
-    code: null,
-    expiresAt: 0,
-    request: null
-  });
-  setShippingOfferView('Starting your 10-minute free standard shipping offer.', false);
-
-  const endpoint = storefrontPath('apps/shipping-offer/offer');
-  shippingOfferState.request = (async () => {
-    try {
-      const country = await detectShippingOfferCountry();
-      if (!SHIPPING_OFFER_COUNTRIES[country]) {
-        shippingOfferState.status = 'unavailable';
-        setShippingOfferView('Free standard shipping is available for U.S. and Canada orders.', false);
-        return;
-      }
-      const url = `${endpoint}?cart_token=${encodeURIComponent(cart.token)}&country=${country}`;
-      const response = await fetch(url, { headers: { Accept: 'application/json' } });
-      const result = await response.json();
-      if (response.status === 410) {
-        shippingOfferState.status = 'expired';
-        setShippingOfferView('Your free-shipping offer expired. You can still check out at standard rates.', false);
-        return;
-      }
-      if (response.status === 429) {
-        shippingOfferState.status = 'error';
-        setShippingOfferView(`${result.error || 'Free-shipping offers are temporarily limited.'} You can still check out normally.`, false);
-        return;
-      }
-      if (!response.ok || !result.code || !Number.isFinite(Number(result.expiresAt))) {
-        throw new Error(result.error || 'Could not start your free-shipping offer.');
-      }
-      shippingOfferState.status = 'active';
-      shippingOfferState.code = result.code;
-      shippingOfferState.expiresAt = Number(result.expiresAt);
-      const destination = SHIPPING_OFFER_COUNTRIES[result.country] || SHIPPING_OFFER_COUNTRIES[country];
-      setShippingOfferView(`Free standard shipping to ${destination} is unlocked. Checkout soon:`, true);
-      updateShippingOfferCountdown();
-      if (shippingOfferState.status === 'active') {
-        shippingOfferTimer = window.setInterval(updateShippingOfferCountdown, 1000);
-      }
-    } catch (error) {
-      shippingOfferState.status = 'error';
-      setShippingOfferView('We couldn’t start the free-shipping offer. You can still check out normally.', false);
-      console.error(error);
-    }
-  })();
-  return shippingOfferState.request;
-}
-
 async function refreshCart() {
   try {
     const cart = await getCart();
     renderCart(cart);
-    if (shopifyCart && /\/cart\/?$/.test(location.pathname)) await ensureShippingOffer(cart);
     statusMessage.textContent = '';
   } catch (error) {
     statusMessage.textContent = error.message;
-    if (shopifyCart && /\/cart\/?$/.test(location.pathname)) {
-      setShippingOfferView('We couldn’t load the timed shipping offer. You can still check out normally.', false);
-    }
   }
 }
 
 async function openCart() {
   await refreshCart();
   if (!cartDialog.open) cartDialog.showModal();
-  await ensureShippingOffer(window.currentCart);
 }
 
 async function updateQuantity(item, quantity) {
@@ -604,60 +468,7 @@ cartDialog.addEventListener('close', () => {
   if (location.pathname === '/cart') history.replaceState(null, '', '/');
 });
 
-document.addEventListener('submit', async (event) => {
-  const form = event.target.closest('.cart-checkout-form, .cart-page-form');
-  if (!shopifyCart || !form || event.submitter?.name !== 'checkout') return;
-  const submitter = event.submitter;
-  if (bypassShippingSubmit) {
-    bypassShippingSubmit = false;
-    return;
-  }
-
-  if (shippingOfferState.status === 'idle' && window.currentCart?.item_count) {
-    event.preventDefault();
-    await ensureShippingOffer(window.currentCart);
-    if (shippingOfferState.status !== 'active') {
-      bypassShippingSubmit = true;
-      form.requestSubmit(submitter);
-      return;
-    }
-  }
-
-  if (shippingOfferState.status === 'loading') {
-    event.preventDefault();
-    await shippingOfferState.request;
-    if (shippingOfferState.status !== 'active') {
-      bypassShippingSubmit = true;
-      form.requestSubmit(submitter);
-      return;
-    }
-  }
-  if (shippingOfferState.status !== 'active' || !shippingOfferState.code) return;
-  event.preventDefault();
-  event.preventDefault();
-  if (form.matches('.cart-page-form')) {
-    const updates = new FormData(form).getAll('updates[]').map((quantity) => Number(quantity));
-    if (updates.length) {
-      try {
-        const response = await fetch(storefrontPath('cart/update.js'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ updates })
-        });
-        if (!response.ok) throw new Error('Could not update cart before checkout.');
-      } catch {
-        setShippingOfferView('We couldn’t apply the timed offer, so checkout will continue without it.', false);
-        bypassShippingSubmit = true;
-        form.requestSubmit(submitter);
-        return;
-      }
-    }
-  }
-  const discountPath = `discount/${encodeURIComponent(shippingOfferState.code)}?redirect=${encodeURIComponent('/checkout')}`;
-  window.location.assign(storefrontPath(discountPath));
-});
-
-function syncAppCartShippingOffer() {
+function syncAppCartDrawer() {
   if (!appCartRoot) return;
   const drawer = appCartRoot.querySelector('.cart-drawer');
   const body = appCartRoot.querySelector('.cart-body');
@@ -665,18 +476,6 @@ function syncAppCartShippingOffer() {
   const checkout = footer?.querySelector('.cart-checkout-button');
   if (body && footer) {
     footer.querySelectorAll('.cart-payment-icons, .cart-trust-badges, .cart-discount-total').forEach((element) => body.append(element));
-  }
-  if (body && !appCartRoot.querySelector('[data-shipping-offer]')) {
-    const offer = document.createElement('div');
-    offer.className = 'cart-shipping-offer';
-    offer.dataset.shippingOffer = '';
-    offer.hidden = true;
-    offer.innerHTML = shippingOfferMarkup;
-    body.append(offer);
-    if (lastShippingOfferView) {
-      setShippingOfferView(lastShippingOfferView.message, lastShippingOfferView.showTimer);
-      if (shippingOfferState.status === 'active') updateShippingOfferCountdown();
-    }
   }
   if (checkout && !appCartRoot.querySelector('[data-cart-protection-options]') && protectionProducts.length) {
     const options = document.createElement('div');
@@ -692,7 +491,6 @@ function syncAppCartShippingOffer() {
     getCart().then((cart) => {
       window.currentCart = cart;
       renderProtectionOptions(appCartRoot, cart);
-      return ensureShippingOffer(cart);
     }).catch((error) => console.error(error));
   }
   appCartWasOpen = isOpen;
@@ -706,8 +504,8 @@ async function connectAppCartDrawer() {
   appCartRoot = host.shadowRoot;
 
   const style = document.createElement('style');
-  style.dataset.shippingOfferStyles = '';
-  style.textContent = appCartOfferStyles;
+  style.dataset.appCartStyles = '';
+  style.textContent = appCartStyles;
   appCartRoot.append(style);
 
   let scheduled = false;
@@ -716,54 +514,26 @@ async function connectAppCartDrawer() {
     scheduled = true;
     requestAnimationFrame(() => {
       scheduled = false;
-      syncAppCartShippingOffer();
+      syncAppCartDrawer();
     });
   }).observe(appCartRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden'] });
 
-  // Capture on the shadow root so this runs before the drawer app's own checkout handler.
-  appCartRoot.addEventListener('click', async (event) => {
-    const link = event.target.closest?.('.cart-checkout-link');
-    if (!link || !['idle', 'loading', 'active'].includes(shippingOfferState.status)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (shippingOfferState.status === 'idle') {
-      try {
-        await ensureShippingOffer(await getCart());
-      } catch (error) {
-        console.error(error);
-      }
-    } else if (shippingOfferState.status === 'loading') {
-      await shippingOfferState.request;
-    }
-    if (shippingOfferState.status === 'active' && shippingOfferState.code) {
-      const discountPath = `discount/${encodeURIComponent(shippingOfferState.code)}?redirect=${encodeURIComponent('/checkout')}`;
-      window.location.assign(storefrontPath(discountPath));
-      return;
-    }
-    window.location.assign(link.href);
-  }, true);
-
   appCartRoot.addEventListener('change', updateProtectionOption);
-  syncAppCartShippingOffer();
+  syncAppCartDrawer();
 }
 
 const cartMutationPattern = /\/cart\/(add|change|update|clear)(\.js|\.json)?(\?|$)/;
-let shippingOfferRefreshTimer = null;
+let cartRefreshTimer = null;
 
-function scheduleShippingOfferRefresh() {
-  window.clearTimeout(shippingOfferRefreshTimer);
-  shippingOfferRefreshTimer = window.setTimeout(async () => {
+function scheduleCartRefresh() {
+  window.clearTimeout(cartRefreshTimer);
+  cartRefreshTimer = window.setTimeout(async () => {
     try {
       const cart = await getCart();
       window.currentCart = cart;
       renderProtectionOptions(cartDialog, cart);
       renderProtectionOptions(document, cart);
       renderProtectionOptions(appCartRoot, cart);
-      if (!cart.item_count) {
-        setShippingOfferView('Your free-shipping offer is available when your bag has items.', false);
-        return;
-      }
-      await ensureShippingOffer(cart);
     } catch (error) {
       console.error(error);
     }
@@ -781,7 +551,7 @@ function watchCartMutations() {
       const request = nativeFetch.apply(this, arguments);
       const url = typeof input === 'string' ? input : input?.url;
       if (isCartMutation(init?.method || input?.method, url)) {
-        request.then((response) => { if (response.ok) scheduleShippingOfferRefresh(); }, () => {});
+        request.then((response) => { if (response.ok) scheduleCartRefresh(); }, () => {});
       }
       return request;
     };
@@ -790,7 +560,7 @@ function watchCartMutations() {
   const nativeOpen = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function (method, url) {
     if (isCartMutation(method, url)) {
-      this.addEventListener('load', () => { if (this.status >= 200 && this.status < 300) scheduleShippingOfferRefresh(); });
+      this.addEventListener('load', () => { if (this.status >= 200 && this.status < 300) scheduleCartRefresh(); });
     }
     return nativeOpen.apply(this, arguments);
   };
