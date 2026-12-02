@@ -9,7 +9,7 @@
       <meta name="description" content="{{ page_description | escape }}">
     {% endif %}
     <title>
-      {% if template.suffix == 'black-friday' %}Cyber Monday Bundles{% else %}{{ page_title }}{% endif %}
+      {% if template.suffix == 'black-friday' %}Winter Sale Bundles{% else %}{{ page_title }}{% endif %}
       {% if current_tags %} – tagged "{{ current_tags | join: ', ' }}"{% endif %}
       {% if current_page != 1 %} – Page {{ current_page }}{% endif %}
       {% unless page_title contains shop.name %} – {{ shop.name }}{% endunless %}

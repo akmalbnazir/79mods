@@ -1,5 +1,5 @@
 <span class="campaign-product-prices" data-campaign-product-price data-base-price="{{ price }}">
-  <strong>{% if varies %}From {% endif %}{% if settings.campaign_reference_totals %}{% capture comparison_price %}{% render 'campaign-discounted-reference-price', price: price, discount: 45 %}{% endcapture %}{{ comparison_price | plus: 0 | money }}{% else %}{{ price | money }}{% endif %}</strong>
+  <strong>{% if varies %}From {% endif %}{% if settings.campaign_reference_totals %}{% capture comparison_price %}{% render 'campaign-discounted-reference-price', price: price, discount: 15 %}{% endcapture %}{{ comparison_price | plus: 0 | money }}{% else %}{{ price | money }}{% endif %}</strong>
   {% if settings.campaign_reference_totals %}
     {% render 'campaign-compare-price', price: price %}
     <span class="campaign-discount-label">{% render 'campaign-sitewide-percent' %}% off reference total</span>

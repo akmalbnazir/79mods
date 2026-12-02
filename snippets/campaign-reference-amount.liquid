@@ -1,5 +1,5 @@
 {%- assign reference_amount = price -%}
 {%- if settings.campaign_reference_totals -%}
-  {%- assign reference_amount = reference_amount | times: 1.5 | round -%}
+  {%- assign reference_amount = reference_amount | times: 1.125 | round -%}
 {%- endif -%}
 {{- reference_amount -}}
