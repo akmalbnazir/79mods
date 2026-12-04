@@ -1,0 +1,28 @@
+{%- assign bonnell = collections['bonnell-parts'] -%}
+{%- assign bonnell_product_image = blank -%}
+{%- for product in bonnell.products -%}
+  {%- if product.featured_image -%}
+    {%- assign bonnell_product_image = product.featured_image -%}
+    {%- assign bonnell_product_title = product.title -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+<section class="bonnell-feature" aria-labelledby="bonnell-feature-title-{{ section.id }}">
+  <div class="bonnell-feature-copy">
+    <p class="bonnell-feature-kicker">79MODS / A NEW ROAD</p>
+    <h2 id="bonnell-feature-title-{{ section.id }}">BONNELL 775.<br><span>MAKE IT YOURS.</span></h2>
+    <p>To the Bonnell community and street-minded riders: welcome to the next chapter of 79MODS. Explore aftermarket parts for your Bonnell 775 and make every ride your own.</p>
+    <a class="button button-dark" href="{{ routes.collections_url }}/bonnell-parts">Shop Bonnell Parts <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="bonnell-feature-media">
+    {%- if bonnell_product_image -%}
+      <img src="{{ bonnell_product_image | image_url: width: 1200 }}" width="1200" height="{{ 1200 | divided_by: bonnell_product_image.aspect_ratio | round }}" alt="{{ bonnell_product_image.alt | default: bonnell_product_title | escape }}" loading="lazy">
+    {%- else -%}
+      <span class="bonnell-feature-unavailable">Bonnell Parts</span>
+    {%- endif -%}
+    <span class="bonnell-feature-label">NEW / BONNELL PARTS</span>
+  </div>
+</section>
+{% schema %}
+{ "name": "Bonnell feature", "settings": [], "presets": [{ "name": "Bonnell feature" }] }
+{% endschema %}
