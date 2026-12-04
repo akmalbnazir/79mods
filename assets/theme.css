@@ -78,6 +78,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .primary-nav { display: flex; justify-content: center; gap: clamp(22px, 3vw, 48px); }
 .primary-nav a, .header-actions { font-size: 11px; font-weight: 600; }
 .primary-nav a { white-space: nowrap; transition: color .2s ease; }
+.new-badge { display: inline-block; padding: 3px 6px; border-radius: 4px; color: #fff; background: #b51e38; font-family: var(--body); font-size: 9px; font-weight: 700; line-height: 1; vertical-align: middle; }
 .primary-nav a:hover, .text-link:hover { color: #6853e9; }
 .header-actions { display: flex; justify-content: end; align-items: center; gap: 26px; }
 .search-toggle, .bag-link { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 0; color: var(--ink); background: none; cursor: pointer; }
@@ -956,7 +957,9 @@ h1, h2, h3, p { margin-top: 0; }
 .footer-sale strong { color: #b5213d; }
 .site-footer { flex-wrap: wrap; gap: 20px; }
 .site-footer .button-configurator { padding: 12px 18px; font-size: 11px; }
-.collection-drawer-nav .drawer-build { margin-top: 12px; color: #fff; background: var(--teal); border-radius: 6px; padding: 14px; }
+.collection-drawer-nav .drawer-build { margin-top: 12px; color: #fff; background: linear-gradient(115deg, #6751ed, #a43de0 55%, #d53c9e); border-radius: 6px; padding: 14px; }
+.collection-drawer-nav .drawer-build:hover, .collection-drawer-nav .drawer-build:focus-visible { color: #fff; background: linear-gradient(115deg, #5842d4, #9230cd 55%, #c12e8b); }
+.collection-drawer-nav .drawer-build .collection-drawer-index, .collection-drawer-nav .drawer-build .collection-drawer-arrow { color: #fff; }
 .cart-build-link { width: 100%; justify-content: center; margin-bottom: 16px; padding: 12px; font-size: 11px; }
 .collection-build-link { margin: 16px 0; }
 .collection-build-link .button { width: 100%; justify-content: center; padding: 12px; font-size: 11px; }
@@ -1094,6 +1097,22 @@ h1, h2, h3, p { margin-top: 0; }
 .bike-section { padding: 82px 8.3vw 94px; }
 .bike-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 @media (max-width: 640px) { .bike-section { padding-right: 6vw; padding-left: 6vw; } .bike-grid { grid-template-columns: 1fr; } }
+
+.bonnell-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 48px 6vw 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: #fff; }
+.bonnell-feature-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(30px, 5vw, 72px); }
+.bonnell-feature-kicker { margin: 0 0 18px; color: #6951df; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.bonnell-feature h2 { margin: 0; font-family: var(--display); font-size: clamp(48px, 5.3vw, 76px); font-weight: 900; line-height: .94; }
+.bonnell-feature h2 span { color: #6951df; }
+.bonnell-feature-copy > p:not(.bonnell-feature-kicker) { max-width: 430px; margin: 22px 0 26px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.bonnell-feature .button { gap: 18px; }
+.bonnell-feature-media { position: relative; display: grid; place-items: center; min-height: 320px; overflow: hidden; background: #f7f5fa; }
+.bonnell-feature-media img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; padding: 24px; object-fit: contain; }
+.bonnell-feature-unavailable { color: var(--muted); font-family: var(--display); font-size: 36px; font-weight: 700; text-transform: uppercase; }
+.bonnell-feature-label { position: absolute; bottom: 20px; left: 20px; padding: 8px 12px; color: #fff; background: #302052; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+@media (max-width: 640px) {
+  .bonnell-feature { grid-template-columns: minmax(0, 1fr); margin: 32px 5vw 0; }
+  .bonnell-feature-media { min-height: 240px; }
+}
 
 .announcement .announcement-countdown { margin-left: 10px; padding: 2px 8px; border-radius: 999px; color: #fff; background: rgba(255, 255, 255, .18); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .04em; }
 .announcement .announcement-countdown[hidden] { display: none; }

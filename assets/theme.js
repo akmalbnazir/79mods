@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.focus();
         document.querySelector('#shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        window.location.assign('/#shop');
+        window.location.assign('/search');
       }
     });
   }
