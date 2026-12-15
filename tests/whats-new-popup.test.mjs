@@ -49,8 +49,9 @@ function fixture({ dismissed = false, designMode = false } = {}) {
   return { popup, classes, storage, load, unload };
 }
 
-test('popup promotes the Winter Sale with no countdown or shipping timer', () => {
-  assert.match(markup, /WINTER SALE/);
+test('popup promotes the Christmas Sale with no countdown or shipping timer', () => {
+  assert.match(markup, /CHRISTMAS SALE/);
+  assert.doesNotMatch(markup, /Winter Sale/i);
   assert.doesNotMatch(markup, /Cyber Monday/i);
   assert.doesNotMatch(markup, /today only/i);
   assert.doesNotMatch(markup, /data-whats-new-countdowns|data-whats-new-sale-countdown/);
@@ -71,7 +72,7 @@ test('opening the popup locks the storefront behind it', () => {
 test('closing the popup preserves session dismissal', () => {
   const { popup, storage, classes } = fixture();
   popup.close();
-  assert.equal(storage.get('79mods-whats-new-winter-sale-v1'), '1');
+  assert.equal(storage.get('79mods-whats-new-christmas-sale-v1'), '1');
   assert.equal(classes.has('whats-new-open'), false);
 });
 

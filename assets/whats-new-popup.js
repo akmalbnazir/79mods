@@ -1,5 +1,5 @@
 (() => {
-  const key = '79mods-whats-new-winter-sale-v1';
+  const key = '79mods-whats-new-christmas-sale-v1';
   const remember = () => {
     try {
       sessionStorage.setItem(key, '1');

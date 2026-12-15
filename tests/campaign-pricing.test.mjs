@@ -15,9 +15,9 @@ function priceHelper(includeCosts) {
   return runInNewContext(`${pricingScript}\n${rendered}\n({ referencePrice, discountedReferencePrice, referencePriceLabel })`);
 }
 
-test('campaign reference prices add 12.5% and round to minor units', () => {
+test('campaign reference prices add 23.75% and round to minor units', () => {
   const { referencePrice, referencePriceLabel } = priceHelper(true);
-  for (const [price, expected] of [[0, 0], [1, 1], [12000, 13500], [18595, 20919], [22390, 25189]]) {
+  for (const [price, expected] of [[0, 0], [1, 1], [12000, 14850], [18595, 23011], [22390, 27708]]) {
     assert.equal(referencePrice(price), expected);
   }
   assert.match(referencePriceLabel, /base tax, fees and shipping/);
@@ -31,20 +31,20 @@ test('turning off campaign reference pricing restores the original amount', () =
   assert.equal(referencePriceLabel, 'Regular price: ');
 });
 
-test('15% sitewide comparisons use the rounded reference amount', () => {
+test('20% sitewide comparisons use the rounded reference amount', () => {
   const { discountedReferencePrice } = priceHelper(true);
-  for (const [price, expected] of [[0, 0], [1, 1], [7, 7], [10000, 9563], [12000, 11475], [18595, 17781]]) {
-    assert.equal(discountedReferencePrice(price, 15), expected);
+  for (const [price, expected] of [[0, 0], [1, 1], [7, 7], [10000, 9900], [12000, 11880], [18595, 18409]]) {
+    assert.equal(discountedReferencePrice(price, 20), expected);
   }
 });
 
 test('reference discounts use the original price when the campaign setting is off', () => {
   const { discountedReferencePrice } = priceHelper(false);
-  assert.equal(discountedReferencePrice(10000, 15), 8500);
-  assert.equal(discountedReferencePrice(7, 15), 6);
+  assert.equal(discountedReferencePrice(10000, 20), 8000);
+  assert.equal(discountedReferencePrice(7, 20), 6);
 });
 
-test('all storefront product surfaces use the shared 15% reference-price snippet', () => {
+test('all storefront product surfaces use the shared 20% reference-price snippet', () => {
   for (const path of [
     '../sections/main-collection.liquid',
     '../sections/main-search.liquid',
@@ -55,8 +55,8 @@ test('all storefront product surfaces use the shared 15% reference-price snippet
     const source = readFileSync(new URL(path, import.meta.url), 'utf8');
     assert.match(source, /render 'campaign-product-price'/, `${path} must use shared campaign pricing`);
   }
-  assert.match(productPriceSnippet, /discount: 15/, 'Product prices must take 15% off the reference');
-  assert.match(productPriceSnippet, /render 'campaign-compare-price', price: price/, 'The reference must be 1.125x the product price');
+  assert.match(productPriceSnippet, /discount: 20/, 'Product prices must take 20% off the reference');
+  assert.match(productPriceSnippet, /render 'campaign-compare-price', price: price/, 'The reference must be 1.2375x the product price');
   assert.match(productPriceSnippet, /render 'campaign-sitewide-percent' %\}% off reference total/);
   assert.match(productTemplate, /CampaignPricing\.productPriceMarkup\(variant\.price/, 'Variant changes must use the shared price calculation');
 });
@@ -121,19 +121,19 @@ function productPricingFixture(includeCosts) {
   };
 }
 
-test('every product variant shows 15% off its 1.125x reference amount', () => {
+test('every product variant shows 20% off its 1.2375x reference amount', () => {
   const fixture = productPricingFixture(true);
   const money = (cents) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(cents / 100);
   fixture.select('Sale');
   assert.equal(fixture.id.value, 1);
-  assert.equal(fixture.price.innerHTML, `<span class="campaign-product-prices" data-campaign-product-price data-base-price="10000"><strong>${money(9563)}</strong><s><span class="visually-hidden">Regular total including base tax, fees and shipping: </span>${money(11250)}</s><span class="campaign-discount-label">15% off reference total</span></span>`);
+  assert.equal(fixture.price.innerHTML, `<span class="campaign-product-prices" data-campaign-product-price data-base-price="10000"><strong>${money(9900)}</strong><s><span class="visually-hidden">Regular total including base tax, fees and shipping: </span>${money(12375)}</s><span class="campaign-discount-label">20% off reference total</span></span>`);
   assert.equal(fixture.basePrice.textContent, money(10000));
   assert.equal(fixture.referenceNote.hidden, false);
   assert.equal(fixture.comparisonNote.hidden, false);
 
   fixture.select('Regular');
   assert.equal(fixture.id.value, 2);
-  assert.equal(fixture.price.innerHTML, `<span class="campaign-product-prices" data-campaign-product-price data-base-price="10000"><strong>${money(9563)}</strong><s><span class="visually-hidden">Regular total including base tax, fees and shipping: </span>${money(11250)}</s><span class="campaign-discount-label">15% off reference total</span></span>`);
+  assert.equal(fixture.price.innerHTML, `<span class="campaign-product-prices" data-campaign-product-price data-base-price="10000"><strong>${money(9900)}</strong><s><span class="visually-hidden">Regular total including base tax, fees and shipping: </span>${money(12375)}</s><span class="campaign-discount-label">20% off reference total</span></span>`);
   assert.equal(fixture.referenceNote.hidden, false);
   assert.equal(fixture.comparisonNote.hidden, false);
   assert.equal(fixture.help.open, true);
@@ -213,8 +213,8 @@ for (const [name, url, includeCosts, variable] of [
 
     for (const card of available) {
       const base = Number(attribute(card, 'data-base-price'));
-      const reference = includeCosts ? Math.round(base * 1.125) : base;
-      const comparison = Math.round(reference * 0.85);
+      const reference = includeCosts ? Math.round(base * 1.2375) : base;
+      const comparison = Math.round(reference * 0.8);
       const values = findClass(card, 'bf-deal-price-values');
       const sale = [...descendants(values)].find((node) => node.tagName === 'strong');
       const crossedOut = [...descendants(values)].find((node) => node.tagName === 's');
@@ -222,14 +222,14 @@ for (const [name, url, includeCosts, variable] of [
       const link = findClass(card, 'bf-deal-card-link');
       assert.equal(displayedMinorUnits(sale), comparison);
       assert.equal(displayedMinorUnits(crossedOut), reference);
-      assert.equal(Number(attribute(card, 'data-checkout-price')), Math.round(base * 0.85));
+      assert.equal(Number(attribute(card, 'data-checkout-price')), Math.round(base * 0.8));
       assert.equal(Boolean(findClass(card, 'campaign-price-help')), includeCosts);
-      assert.equal(textContent(label).replace(/\s+/g, ' ').trim(), includeCosts ? '15% off reference total' : 'With 15% off at checkout');
+      assert.equal(textContent(label).replace(/\s+/g, ' ').trim(), includeCosts ? '20% off reference total' : 'With 20% off at checkout');
       assert.equal(attribute(link, 'aria-describedby'), attribute(values, 'id'));
     }
 
     const note = findClass(document, 'bf-deals-note');
-    assert.match(textContent(note), includeCosts ? /15% off the crossed-out reference total/i : /advertised checkout prices/i);
+    assert.match(textContent(note), includeCosts ? /20% off the crossed-out reference total/i : /advertised checkout prices/i);
 
     if (includeCosts) {
       const collectionUrl = new URL(url);
@@ -243,10 +243,10 @@ for (const [name, url, includeCosts, variable] of [
         const values = findClass(card, 'campaign-product-prices');
         assert.ok(values, 'Every collection product must show campaign pricing');
         const base = Number(attribute(values, 'data-base-price'));
-        const reference = Math.round(base * 1.125);
-        assert.equal(displayedMinorUnits([...descendants(values)].find((node) => node.tagName === 'strong')), Math.round(reference * 0.85));
+        const reference = Math.round(base * 1.2375);
+        assert.equal(displayedMinorUnits([...descendants(values)].find((node) => node.tagName === 'strong')), Math.round(reference * 0.8));
         assert.equal(displayedMinorUnits([...descendants(values)].find((node) => node.tagName === 's')), reference);
-        assert.equal(textContent(findClass(values, 'campaign-discount-label')).replace(/\s+/g, ' ').trim(), '15% off reference total');
+        assert.equal(textContent(findClass(values, 'campaign-discount-label')).replace(/\s+/g, ' ').trim(), '20% off reference total');
       }
 
       const productUrl = new URL(url);
@@ -258,10 +258,10 @@ for (const [name, url, includeCosts, variable] of [
       assert.equal(productPrices.length, 1, 'Product detail page must show campaign pricing');
       const price = productPrices[0];
       const base = Number(attribute(price, 'data-base-price'));
-      const reference = Math.round(base * 1.125);
-      assert.equal(displayedMinorUnits([...descendants(price)].find((node) => node.tagName === 'strong')), Math.round(reference * 0.85));
+      const reference = Math.round(base * 1.2375);
+      assert.equal(displayedMinorUnits([...descendants(price)].find((node) => node.tagName === 'strong')), Math.round(reference * 0.8));
       assert.equal(displayedMinorUnits([...descendants(price)].find((node) => node.tagName === 's')), reference);
-      assert.equal(textContent(findClass(price, 'campaign-discount-label')).replace(/\s+/g, ' ').trim(), '15% off reference total');
+      assert.equal(textContent(findClass(price, 'campaign-discount-label')).replace(/\s+/g, ' ').trim(), '20% off reference total');
     }
   });
 }
