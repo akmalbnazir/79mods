@@ -1,23 +1,49 @@
+{%- liquid
+  assign headline = section.settings.headline | default: 'Christmas double shipping'
+  assign first_hour = section.settings.first_ship_hour | default: 10
+  assign second_hour = section.settings.second_ship_hour | default: 15
+-%}
 <div class="announcement">
   {% render 'thanksgiving-promotion', placement: 'announcement' %}
-  <a href="{{ routes.all_products_collection_url }}"><strong>ORDER BY 3PM ET, SAME DAY SHIPPING</strong><span class="announcement-countdown" data-cutoff-countdown aria-live="off" hidden></span><span aria-hidden="true">↗</span></a>
+  <a href="{{ routes.all_products_collection_url }}" class="announcement-shipping">
+    <strong>{{ headline | escape }}</strong>
+    <span class="announcement-ship" data-ship-countdown data-hour="{{ first_hour }}" hidden><em></em> <b aria-live="off"></b></span>
+    <span class="announcement-ship" data-ship-countdown data-hour="{{ second_hour }}" hidden><em></em> <b aria-live="off"></b></span>
+    <span aria-hidden="true">↗</span>
+  </a>
   <span class="announcement-index">Questions? Call +1 (717) - 862 - 4095</span>
 </div>
 <script>
   (function () {
-    var el = document.querySelector('[data-cutoff-countdown]');
-    if (!el) return;
+    var els = document.querySelectorAll('[data-ship-countdown]');
+    if (!els.length) return;
     var fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric' });
     function pad(n) { return String(n).padStart(2, '0'); }
+    function label(h) { var s = h >= 12 ? 'PM' : 'AM'; var x = h % 12 || 12; return x + s + ' ET'; }
+    els.forEach(function (el) { el.querySelector('em').textContent = label(+el.dataset.hour); });
     function tick() {
       var p = {};
       fmt.formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
-      var left = (15 * 3600) - (p.hour * 3600 + p.minute * 60 + p.second);
-      if (left <= 0) left += 86400;
-      el.textContent = pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left % 3600 / 60)) + ':' + pad(left % 60);
-      el.hidden = false;
+      var now = p.hour * 3600 + p.minute * 60 + p.second;
+      els.forEach(function (el) {
+        var left = (+el.dataset.hour * 3600) - now;
+        if (left <= 0) left += 86400;
+        el.querySelector('b').textContent = pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left % 3600 / 60)) + ':' + pad(left % 60);
+        el.hidden = false;
+      });
     }
     tick();
     setInterval(tick, 1000);
   })();
 </script>
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    { "type": "text", "id": "headline", "label": "Shipping message", "default": "Christmas double shipping" },
+    { "type": "range", "id": "first_ship_hour", "label": "First shipment (hour, 24h ET)", "min": 0, "max": 23, "step": 1, "default": 10 },
+    { "type": "range", "id": "second_ship_hour", "label": "Second shipment (hour, 24h ET)", "min": 0, "max": 23, "step": 1, "default": 15 }
+  ]
+}
+{% endschema %}
