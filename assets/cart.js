@@ -38,7 +38,8 @@ const checkoutButton = cartDialog.querySelector('.cart-checkout');
 const protectionConfigElement = document.querySelector('#cart-protection-config');
 const protectionConfig = protectionConfigElement ? JSON.parse(protectionConfigElement.textContent) : shopifyCart ? {} : {
   shipping: { id: 68189165551844, price: 599 },
-  order: { id: 68189158342884, price: 999 }
+  order: { id: 68189158342884, price: 999 },
+  rush: { id: 69113396756708, price: 1999 }
 };
 const protectionProducts = [
   {
@@ -56,6 +57,15 @@ const protectionProducts = [
     expectedPrice: 999,
     title: 'Order protection',
     description: "Protect your order against loss, theft, or damage. If something goes wrong, we'll replace or refund it."
+  },
+  {
+    key: 'rush',
+    id: protectionConfig.rush?.id,
+    price: protectionConfig.rush?.price,
+    expectedPrice: 1999,
+    title: 'Christmas Rush',
+    description: 'Christmas Rush prioritizes your order but does not guarantee it will arrive by Christmas.',
+    note: true
   }
 ].filter((product) => product.id && Number(product.price) === product.expectedPrice);
 let appCartRoot = null;
@@ -70,6 +80,7 @@ const appCartStyles = `
   .cart-footer .cart-protection-options legend { margin-bottom: 3px; font-size: 11px; }
   .cart-footer .cart-protection-choice { align-items: center; min-height: 28px; }
   .cart-footer .cart-protection-description { display: none; }
+  .cart-footer .cart-protection-description.is-note { display: block; }
   .cart-protection-coverage { margin-top: 3px; font-size: 11px; }
   .cart-protection-coverage summary { cursor: pointer; }
   .cart-protection-coverage > div { max-height: 90px; overflow-y: auto; line-height: 1.5; }
@@ -125,7 +136,7 @@ function renderProtectionOptions(root, cart) {
 
   const fieldset = document.createElement('fieldset');
   const legend = document.createElement('legend');
-  legend.textContent = 'Optional protection for your entire order';
+  legend.textContent = 'Optional add-ons for your order';
   fieldset.append(legend);
 
   for (const product of protectionProducts) {
@@ -144,7 +155,7 @@ function renderProtectionOptions(root, cart) {
     const title = document.createElement('strong');
     title.textContent = product.title;
     const description = document.createElement('span');
-    description.className = 'cart-protection-description';
+    description.className = product.note ? 'cart-protection-description is-note' : 'cart-protection-description';
     description.textContent = product.description;
     copy.append(title, description);
 

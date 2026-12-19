@@ -21,7 +21,7 @@
               {% unless item.variant.title == 'Default Title' %}<span class="cart-item-variant">{{ item.variant.title }}</span>{% endunless %}
               <a class="cart-remove" href="{{ item.url_to_remove }}">Remove</a>
             </div>
-            {% if item.product.handle == 'shipping-protection' or item.product.handle == 'order-protection' %}
+            {% if item.product.handle == 'shipping-protection' or item.product.handle == 'order-protection' or item.product.handle == 'christmas-rush' %}
               <span class="cart-page-quantity">Qty {{ item.quantity }}<input type="hidden" name="updates[]" value="{{ item.quantity }}"></span>
             {% else %}
               <label class="cart-page-quantity">Qty
