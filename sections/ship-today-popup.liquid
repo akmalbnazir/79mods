@@ -47,18 +47,35 @@
     const cutoffs = [Number(popup.dataset.first), Number(popup.dataset.second)].sort((a, b) => a - b);
     const title = popup.querySelector('#ship-popup-title');
     const headline = title.textContent;
-    const format = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const format = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
     const hourLabel = (hour) => `${hour % 12 || 12}${hour >= 12 ? 'PM' : 'AM'} ET`;
+    const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-    // The next cutoff today in Eastern time, or null when there are none left today.
+    // Eastern wall-clock time for an instant, held in a UTC timestamp.
+    function easternClock(instant) {
+      const part = {};
+      format.formatToParts(new Date(instant)).forEach((item) => { part[item.type] = Number(item.value); });
+      return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute, part.second);
+    }
+
+    // The next cutoff on a day that ships: later today, or the first cutoff of the next shipping day.
     function nextCutoff() {
-      const now = {};
-      format.formatToParts(new Date()).forEach((part) => { now[part.type] = part.value; });
-      if (weekends !== 'true' && (now.weekday === 'Sat' || now.weekday === 'Sun')) return null;
-      if (closed.includes(`${now.year}-${now.month}-${now.day}`)) return null;
-      const seconds = now.hour * 3600 + now.minute * 60 + Number(now.second);
-      const hour = cutoffs.find((item) => item * 3600 > seconds);
-      return hour === undefined ? null : { hour, left: hour * 3600 - seconds, last: hour === cutoffs[1] };
+      const now = Math.floor(Date.now() / 1000) * 1000;
+      const clock = easternClock(now);
+      const midnight = clock - (clock % 86400000);
+      for (let days = 0; days < 15; days += 1) {
+        const date = new Date(midnight + days * 86400000);
+        const weekday = date.getUTCDay();
+        if (weekends !== 'true' && (weekday === 0 || weekday === 6)) continue;
+        if (closed.includes(date.toISOString().slice(0, 10))) continue;
+        const hour = cutoffs.find((item) => date.getTime() + item * 3600000 > clock);
+        if (hour === undefined) continue;
+        const target = date.getTime() + hour * 3600000;
+        const guess = now + target - clock;
+        const left = (guess + target - easternClock(guess) - now) / 1000; // Corrects for daylight saving changes.
+        return { hour, left, day: days === 0 ? 'today' : days === 1 ? 'tomorrow' : weekdays[weekday] };
+      }
+      return null;
     }
 
     let timer;
@@ -67,7 +84,8 @@
     function tick() {
       const next = nextCutoff();
       if (!next) { popup.close(); return; }
-      const text = headline.replace('[time]', hourLabel(next.hour));
+      const time = hourLabel(next.hour) + (next.day === 'today' ? '' : ' ' + next.day);
+      const text = headline.replace('[time]', time).replace('[day]', next.day);
       if (title.textContent !== text) title.textContent = text;
       popup.querySelector('[data-h]').textContent = pad(next.left / 3600);
       popup.querySelector('[data-m]').textContent = pad(next.left % 3600 / 60);
@@ -81,8 +99,7 @@
     document.addEventListener('submit', () => { cancelled = true; }, true);
 
     function show() {
-      const next = nextCutoff();
-      if (cancelled || !next || (next.last && next.left < 300)) return;
+      if (cancelled || !nextCutoff()) return;
       const other = document.querySelector('dialog[open]');
       if (other) {
         // Wait for the other popup to close instead of stacking on top of it.
@@ -104,7 +121,7 @@
   "name": "Ship today popup",
   "settings": [
     { "type": "checkbox", "id": "enabled", "label": "Show popup", "default": true },
-    { "type": "text", "id": "headline", "label": "Headline", "info": "[time] is replaced with the cutoff time.", "default": "Order by [time] and it will be shipped today" },
+    { "type": "text", "id": "headline", "label": "Headline", "info": "[time] becomes the next cutoff. [day] becomes today, tomorrow or the weekday.", "default": "Order by [time] and it will be shipped [day]" },
     { "type": "text", "id": "note", "label": "Small print", "default": "In-stock parts only. Preorders, custom colors and low-stock wheels take longer." },
     { "type": "range", "id": "first_cutoff_hour", "label": "First cutoff hour (24h, Eastern time)", "min": 1, "max": 23, "step": 1, "default": 10 },
     { "type": "range", "id": "cutoff_hour", "label": "Second cutoff hour (24h, Eastern time)", "min": 1, "max": 23, "step": 1, "default": 15 },
