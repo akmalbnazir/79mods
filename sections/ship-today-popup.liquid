@@ -1,0 +1,117 @@
+{%- liquid
+  assign show_popup = section.settings.enabled
+  if template.name == 'cart'
+    assign show_popup = false
+  endif
+  if product
+    for item in section.settings.excluded_products
+      if item.id == product.id
+        assign show_popup = false
+      endif
+    endfor
+    assign product_text = product.title | append: ' ' | append: product.handle | append: ' ' | append: product.description | downcase
+    if product_text contains 'week arrival' or product_text contains 'pre-order' or product_text contains 'pre order' or product_text contains 'preorder' or product_text contains 'back order' or product_text contains 'back-order'
+      assign show_popup = false
+    endif
+    unless product.available
+      assign show_popup = false
+    endunless
+  endif
+-%}
+{%- if show_popup -%}
+<dialog class="ship-popup" id="ship-popup" aria-labelledby="ship-popup-title" data-first="{{ section.settings.first_cutoff_hour }}" data-second="{{ section.settings.cutoff_hour }}" data-weekends="{{ section.settings.ships_weekends }}" data-closed="{{ section.settings.closed_dates | escape }}" data-delay="{{ section.settings.delay }}">
+  <div class="ship-popup-panel">
+    <button class="ship-popup-close" type="button" data-ship-close aria-label="Close popup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+    <h2 id="ship-popup-title">{{ section.settings.headline | escape }}</h2>
+    <div class="ship-popup-timer" role="timer" aria-live="off">
+      <span><b data-h>00</b><small>hours</small></span>
+      <span><b data-m>00</b><small>minutes</small></span>
+      <span><b data-s>00</b><small>seconds</small></span>
+    </div>
+    <p class="ship-popup-note">{{ section.settings.note | escape }}</p>
+    {%- if product -%}
+      <button class="button button-dark" type="button" data-ship-close>Keep shopping</button>
+    {%- else -%}
+      <a class="button button-dark" href="{{ routes.all_products_collection_url }}">Shop parts</a>
+    {%- endif -%}
+  </div>
+</dialog>
+<script>
+  (() => {
+    const popup = document.getElementById('ship-popup');
+    if (!popup || typeof popup.showModal !== 'function') return;
+    const key = '79mods-ship-popup-seen';
+    try { if (sessionStorage.getItem(key)) return; } catch (error) {}
+
+    const { weekends, closed, delay } = popup.dataset;
+    const cutoffs = [Number(popup.dataset.first), Number(popup.dataset.second)].sort((a, b) => a - b);
+    const title = popup.querySelector('#ship-popup-title');
+    const headline = title.textContent;
+    const format = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const hourLabel = (hour) => `${hour % 12 || 12}${hour >= 12 ? 'PM' : 'AM'} ET`;
+
+    // The next cutoff today in Eastern time, or null when there are none left today.
+    function nextCutoff() {
+      const now = {};
+      format.formatToParts(new Date()).forEach((part) => { now[part.type] = part.value; });
+      if (weekends !== 'true' && (now.weekday === 'Sat' || now.weekday === 'Sun')) return null;
+      if (closed.includes(`${now.year}-${now.month}-${now.day}`)) return null;
+      const seconds = now.hour * 3600 + now.minute * 60 + Number(now.second);
+      const hour = cutoffs.find((item) => item * 3600 > seconds);
+      return hour === undefined ? null : { hour, left: hour * 3600 - seconds, last: hour === cutoffs[1] };
+    }
+
+    let timer;
+    let cancelled = false;
+    const pad = (value) => String(Math.floor(value)).padStart(2, '0');
+    function tick() {
+      const next = nextCutoff();
+      if (!next) { popup.close(); return; }
+      const text = headline.replace('[time]', hourLabel(next.hour));
+      if (title.textContent !== text) title.textContent = text;
+      popup.querySelector('[data-h]').textContent = pad(next.left / 3600);
+      popup.querySelector('[data-m]').textContent = pad(next.left % 3600 / 60);
+      popup.querySelector('[data-s]').textContent = pad(next.left % 60);
+    }
+
+    popup.querySelectorAll('[data-ship-close]').forEach((button) => button.addEventListener('click', () => popup.close()));
+    popup.addEventListener('click', (event) => { if (event.target === popup) popup.close(); });
+    popup.addEventListener('close', () => clearInterval(timer));
+    // Someone already adding to cart doesn't need interrupting.
+    document.addEventListener('submit', () => { cancelled = true; }, true);
+
+    function show() {
+      const next = nextCutoff();
+      if (cancelled || !next || (next.last && next.left < 300)) return;
+      const other = document.querySelector('dialog[open]');
+      if (other) {
+        // Wait for the other popup to close instead of stacking on top of it.
+        other.addEventListener('close', () => setTimeout(show, 800), { once: true });
+        return;
+      }
+      try { sessionStorage.setItem(key, '1'); } catch (error) {}
+      tick();
+      popup.showModal();
+      timer = setInterval(tick, 1000);
+    }
+    setTimeout(show, delay * 1000);
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Ship today popup",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Show popup", "default": true },
+    { "type": "text", "id": "headline", "label": "Headline", "info": "[time] is replaced with the cutoff time.", "default": "Order by [time] and we'll start on it today" },
+    { "type": "text", "id": "note", "label": "Small print", "default": "In-stock parts only. Preorders, custom colors and low-stock wheels take longer." },
+    { "type": "range", "id": "first_cutoff_hour", "label": "First cutoff hour (24h, Eastern time)", "min": 1, "max": 23, "step": 1, "default": 10 },
+    { "type": "range", "id": "cutoff_hour", "label": "Second cutoff hour (24h, Eastern time)", "min": 1, "max": 23, "step": 1, "default": 15 },
+    { "type": "checkbox", "id": "ships_weekends", "label": "We ship on weekends", "default": false },
+    { "type": "text", "id": "closed_dates", "label": "Days with no shipping", "info": "YYYY-MM-DD, separated by commas.", "default": "2026-12-25, 2027-01-01" },
+    { "type": "range", "id": "delay", "label": "Seconds before it appears", "min": 1, "max": 30, "step": 1, "default": 2 },
+    { "type": "product_list", "id": "excluded_products", "label": "Products that don't ship same day", "limit": 50 }
+  ]
+}
+{% endschema %}

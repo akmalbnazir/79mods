@@ -1211,3 +1211,18 @@ h1, h2, h3, p { margin-top: 0; }
 /* Long product titles wrap instead of widening the page past the phone screen */
 .product-info { min-width: 0; }
 .product-info h1 { overflow-wrap: anywhere; }
+
+/* Ship-today countdown popup */
+.ship-popup { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden auto; border: 0; border-radius: 24px; color: var(--ink); background: var(--paper); box-shadow: 0 30px 80px rgba(35, 22, 43, .35); }
+.ship-popup::backdrop { background: rgba(30, 23, 34, .6); }
+.ship-popup[open] { animation: rise-in .35s cubic-bezier(.2,.7,.2,1); }
+.ship-popup-panel { position: relative; padding: 32px 24px 24px; text-align: center; }
+.ship-popup-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: transparent; cursor: pointer; }
+.ship-popup-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ship-popup h2 { margin: 0 28px 18px; font-family: var(--display); font-size: 38px; font-weight: 800; line-height: .98; text-transform: uppercase; }
+.ship-popup-timer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 16px; padding: 14px 8px; border-radius: 16px; color: #fff; background: linear-gradient(112deg, #2867df 0%, #6040d8 52%, #9430c8 100%); }
+.ship-popup-timer b { display: block; font-family: var(--display); font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.ship-popup-timer small { font-size: 12px; }
+.ship-popup-note { margin: 0 0 18px; color: #5c5a61; font-size: 13px; line-height: 1.5; }
+.ship-popup .button { width: 100%; min-height: 50px; border: 0; font-size: 15px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .ship-popup[open] { animation: none; } }
