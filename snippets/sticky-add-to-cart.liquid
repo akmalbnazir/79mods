@@ -1,0 +1,70 @@
+{%- comment -%}
+  Mobile sticky add-to-cart bar. The button presses the page's own add-to-cart button,
+  so quantity, variant, bundle offers and the cart drawer all behave the same.
+{%- endcomment -%}
+<div class="sticky-buy" data-sticky-buy role="region" aria-label="Quick add to cart" inert>
+  <div class="sticky-buy-info">
+    <strong class="sticky-buy-price" data-sticky-price></strong>
+    <span class="sticky-buy-choice" data-sticky-choice>{{ product.title | escape }}</span>
+  </div>
+  <button type="button" class="button button-dark" data-sticky-button data-choose-label="Choose options">Add to cart</button>
+</div>
+<script>
+  (() => {
+    const bar = document.querySelector('[data-sticky-buy]');
+    const page = document.querySelector('.product-page-shell');
+    const mainButton = page?.querySelector('[data-add-to-cart]');
+    if (!bar || !mainButton || !('IntersectionObserver' in window)) return;
+
+    const options = page.querySelector('[data-product-options]');
+    const price = page.querySelector('[data-product-price]');
+    const barPrice = bar.querySelector('[data-sticky-price]');
+    const barChoice = bar.querySelector('[data-sticky-choice]');
+    const barButton = bar.querySelector('[data-sticky-button]');
+    const title = barChoice.textContent;
+    const hasChoices = Boolean(options) && [...options.querySelectorAll('.product-option')].some((group) => group.querySelectorAll('input').length > 1);
+    // Until the shopper has seen the options, the bar takes them there instead of adding the default bike.
+    let optionsSeen = !hasChoices || new URLSearchParams(window.location.search).has('variant');
+
+    function sync() {
+      barPrice.textContent = price?.querySelector('strong')?.textContent.trim() || '';
+      const selected = hasChoices ? [...options.querySelectorAll('input:checked')].map((input) => input.value) : [];
+      barChoice.textContent = optionsSeen && selected.length ? selected.join(' / ') : title;
+      barButton.textContent = optionsSeen ? mainButton.textContent.trim() : barButton.dataset.chooseLabel;
+      barButton.disabled = optionsSeen && mainButton.disabled;
+    }
+
+    barButton.addEventListener('click', () => {
+      if (optionsSeen) {
+        mainButton.click();
+        return;
+      }
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      options.querySelector('input:checked')?.focus({ preventScroll: true });
+      options.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    });
+
+    new MutationObserver(sync).observe(mainButton, { attributes: true, attributeFilter: ['disabled'], childList: true, characterData: true, subtree: true });
+    if (price) new MutationObserver(sync).observe(price, { childList: true, characterData: true, subtree: true });
+    options?.addEventListener('change', () => { optionsSeen = true; sync(); });
+
+    if (!optionsSeen) {
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        optionsSeen = true;
+        seen.disconnect();
+        sync();
+      }, { rootMargin: '0px 0px -120px 0px' });
+      seen.observe(options.querySelector('.product-option'));
+    }
+
+    // Hide the bar whenever the real button is on screen.
+    new IntersectionObserver(([entry]) => {
+      bar.classList.toggle('is-visible', !entry.isIntersecting);
+      bar.inert = entry.isIntersecting;
+    }, { rootMargin: '0px 0px -76px 0px' }).observe(mainButton);
+
+    document.body.classList.add('has-sticky-buy');
+    sync();
+  })();
+</script>

@@ -16,7 +16,7 @@
 
   <div class="product-info product-info-card">
     <p class="eyebrow"><span>01</span> PARTS FOR THE WAY YOU RIDE</p>
-    <h1>{{ product.title }}</h1>
+    <h1>{{ product.title | replace: '/', '/<wbr>' }}</h1>
     {%- comment -%} PLACEHOLDER: fake rating, remove with assets/placeholder-ratings.js before publishing {%- endcomment -%}
     <a class="product-rating" href="#product-reviews" data-placeholder-rating data-handle="{{ product.handle }}" hidden>
       <span class="product-rating-stars" aria-hidden="true"></span>
@@ -132,3 +132,5 @@
     optionsRoot.addEventListener('change', update);
   })();
 </script>
+
+{% render 'sticky-add-to-cart', product: product %}

@@ -1193,3 +1193,21 @@ h1, h2, h3, p { margin-top: 0; }
   .announcement a .announcement-ship { padding: 1px 5px; gap: 3px; }
   .announcement-shipping > span[aria-hidden] { display: none; }
 }
+
+/* Mobile sticky add to cart */
+.sticky-buy { display: none; }
+@media (max-width: 900px) {
+  .sticky-buy { position: fixed; right: 0; bottom: 0; left: 0; z-index: 19; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--paper); box-shadow: 0 -10px 30px rgba(35, 22, 43, .14); transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility .25s; }
+  .sticky-buy.is-visible { transform: none; visibility: visible; }
+  .sticky-buy-info { flex: 1 1 0; min-width: 0; }
+  .sticky-buy-price { display: block; color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .sticky-buy-choice { display: block; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+  .sticky-buy .button { flex: 0 0 auto; min-width: 148px; min-height: 48px; border: 0; font-size: 14px; cursor: pointer; }
+  .sticky-buy .button:disabled { opacity: .65; }
+  .has-sticky-buy { padding-bottom: 76px; }
+  .has-sticky-buy [data-product-options] { scroll-margin-top: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { .sticky-buy { transition: none; } }
+/* Long product titles wrap instead of widening the page past the phone screen */
+.product-info { min-width: 0; }
+.product-info h1 { overflow-wrap: anywhere; }
