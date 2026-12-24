@@ -63,8 +63,8 @@ const protectionProducts = [
     id: protectionConfig.rush?.id,
     price: protectionConfig.rush?.price,
     expectedPrice: 1999,
-    title: 'Christmas Rush',
-    description: 'Christmas Rush prioritizes your order but does not guarantee it will arrive by Christmas.',
+    title: 'Priority',
+    description: 'We prioritize your order. Delivery date is not guaranteed.',
     note: true
   }
 ].filter((product) => product.id && Number(product.price) === product.expectedPrice);
