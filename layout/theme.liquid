@@ -10,7 +10,7 @@
       <meta name="description" content="{{ page_description | escape }}">
     {% endif %}
     <title>
-      {% if template.suffix == 'black-friday' %}Christmas Eve Sale Bundles{% else %}{{ page_title }}{% endif %}
+      {% if template.suffix == 'black-friday' %}Christmas Sale Bundles{% else %}{{ page_title }}{% endif %}
       {% if current_tags %} – tagged "{{ current_tags | join: ', ' }}"{% endif %}
       {% if current_page != 1 %} – Page {{ current_page }}{% endif %}
       {% unless page_title contains shop.name %} – {{ shop.name }}{% endunless %}
@@ -26,7 +26,7 @@
   </head>
   <body{% if template.suffix == 'halloween' %} class="is-halloween"{% endif %}>
     {{ content_for_layout }}
-    {% section 'ship-today-popup' %}
+    {% section 'christmas-sale-popup' %}
     <dialog class="collection-drawer" id="collection-drawer" aria-labelledby="collection-drawer-title">
       <button class="collection-drawer-scrim" type="button" data-close-collection-drawer aria-label="Close collections"></button>
       <aside class="collection-drawer-panel">

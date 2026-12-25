@@ -34,8 +34,13 @@
         document.documentElement.classList.remove('whats-new-open');
         if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
       });
-      popup.showModal();
-      document.documentElement.classList.add('whats-new-open');
+      const open = () => {
+        popup.showModal();
+        document.documentElement.classList.add('whats-new-open');
+      };
+      const sale = document.getElementById('sale-popup');
+      if (sale?.open) sale.addEventListener('close', () => setTimeout(open, 400), { once: true });
+      else open();
     });
   };
   initialize();

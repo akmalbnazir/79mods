@@ -1,0 +1,62 @@
+{%- if section.settings.enabled and template.name != 'cart' -%}
+<dialog class="ship-popup" id="sale-popup" aria-labelledby="sale-popup-title" data-ends="{{ section.settings.ends_at | escape }}">
+  <div class="ship-popup-panel">
+    <button class="ship-popup-close" type="button" data-sale-close aria-label="Close popup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+    <p class="eyebrow">{{ section.settings.kicker | escape }}</p>
+    <h2 id="sale-popup-title">{{ section.settings.headline | escape }}</h2>
+    <div class="ship-popup-timer" role="timer" aria-live="off">
+      <span><b data-h>00</b><small>hours</small></span>
+      <span><b data-m>00</b><small>minutes</small></span>
+      <span><b data-s>00</b><small>seconds</small></span>
+    </div>
+    <p class="ship-popup-note">{{ section.settings.note | escape }}</p>
+    {%- if product -%}
+      <button class="button button-dark" type="button" data-sale-close>Keep shopping</button>
+    {%- else -%}
+      <a class="button button-dark" href="{{ routes.all_products_collection_url }}">{{ section.settings.button | escape }}</a>
+    {%- endif -%}
+  </div>
+</dialog>
+<script>
+  (() => {
+    const popup = document.getElementById('sale-popup');
+    if (!popup || typeof popup.showModal !== 'function') return;
+    const ends = Date.parse(popup.dataset.ends);
+    // Never show the popup once the sale is over.
+    if (!(ends > Date.now())) return;
+    const key = '79mods-christmas-day-sale-seen';
+    try { if (sessionStorage.getItem(key)) return; } catch (error) {}
+
+    let timer;
+    const pad = (value) => String(Math.floor(value)).padStart(2, '0');
+    function tick() {
+      const left = Math.floor((ends - Date.now()) / 1000);
+      if (left <= 0) { popup.close(); return; }
+      popup.querySelector('[data-h]').textContent = pad(left / 3600);
+      popup.querySelector('[data-m]').textContent = pad(left % 3600 / 60);
+      popup.querySelector('[data-s]').textContent = pad(left % 60);
+    }
+    popup.querySelectorAll('[data-sale-close]').forEach((button) => button.addEventListener('click', () => popup.close()));
+    popup.addEventListener('click', (event) => { if (event.target === popup) popup.close(); });
+    popup.addEventListener('close', () => clearInterval(timer));
+    try { sessionStorage.setItem(key, '1'); } catch (error) {}
+    popup.showModal();
+    timer = setInterval(tick, 1000);
+    tick();
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Christmas sale popup",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Show popup", "default": true },
+    { "type": "text", "id": "kicker", "label": "Small heading", "default": "Christmas sale" },
+    { "type": "text", "id": "headline", "label": "Headline", "default": "25% off storewide" },
+    { "type": "text", "id": "note", "label": "Text under the countdown", "default": "Sale only lasts today. Ends at midnight ET. Discount applied automatically at checkout." },
+    { "type": "text", "id": "button", "label": "Button", "default": "Shop the sale" },
+    { "type": "text", "id": "ends_at", "label": "Sale ends", "info": "Date and time with the UTC offset. The popup stops showing after this.", "default": "2026-12-26T00:00:00-05:00" }
+  ]
+}
+{% endschema %}
