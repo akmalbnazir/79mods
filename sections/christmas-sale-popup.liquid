@@ -8,10 +8,9 @@
   .sale-popup-close { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(20,8,40,.75); cursor: pointer; }
   .sale-popup-close:focus-visible { outline: 2px solid #ffd66b; outline-offset: 2px; }
   .sale-popup-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  .sale-popup-kicker { margin: 0 0 8px; color: #ffd66b; font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1; text-transform: uppercase; }
   .sale-popup h2 { margin: 0 0 20px; color: #fff; font-family: var(--display); font-weight: 800; line-height: .9; text-transform: uppercase; }
-  .sale-popup h2 strong { display: block; font-size: clamp(76px, 25vw, 108px); font-weight: 800; }
-  .sale-popup h2 span { display: block; margin-top: 8px; font-size: 32px; }
+  .sale-popup h2 strong { display: block; font-size: clamp(56px, 18vw, 84px); font-weight: 800; }
+  .sale-popup h2 span { display: block; margin-top: 10px; color: #ffd66b; font-size: 32px; }
   .sale-popup-ends { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
   .sale-popup-timer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
   .sale-popup-timer span { padding: 12px 4px 10px; border-radius: 14px; color: #2b1457; background: #fff; }
@@ -31,8 +30,7 @@
       <g fill="#4fd69c"><ellipse cx="110" cy="37" rx="6" ry="9"></ellipse><ellipse cx="256" cy="39" rx="6" ry="9"></ellipse></g>
     </svg>
     <button class="sale-popup-close" type="button" data-sale-close aria-label="Close popup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
-    <p class="sale-popup-kicker">{{ section.settings.kicker | escape }}</p>
-    <h2 id="sale-popup-title"><strong>{{ section.settings.percent }}% off</strong> <span>{{ section.settings.headline | escape }}</span></h2>
+    <h2 id="sale-popup-title"><strong>{{ section.settings.kicker | escape }}</strong> <span>{{ section.settings.headline | escape }}</span></h2>
     <p class="sale-popup-ends">{{ section.settings.timer_label | escape }}</p>
     <div class="sale-popup-timer" role="timer" aria-live="off">
       <span><b data-h>00</b><small>hours</small></span>
@@ -82,9 +80,8 @@
   "name": "Christmas sale popup",
   "settings": [
     { "type": "checkbox", "id": "enabled", "label": "Show popup", "default": true },
-    { "type": "text", "id": "kicker", "label": "Small heading", "default": "Christmas sale" },
-    { "type": "number", "id": "percent", "label": "Percent off", "info": "Match this to the discount at checkout.", "default": 10 },
-    { "type": "text", "id": "headline", "label": "Headline", "default": "Storewide" },
+    { "type": "text", "id": "kicker", "label": "Headline", "default": "Christmas sale" },
+    { "type": "text", "id": "headline", "label": "Second line", "default": "Storewide" },
     { "type": "text", "id": "timer_label", "label": "Text above the countdown", "default": "Sale only lasts today. Ends in:" },
     { "type": "text", "id": "note", "label": "Text under the countdown", "default": "Ends at midnight ET. Discount applied automatically at checkout." },
     { "type": "text", "id": "button", "label": "Button", "default": "Shop the sale" },
