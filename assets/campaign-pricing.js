@@ -1,5 +1,5 @@
 (() => {
-  const sitewideDiscountPercent = 25;
+  const sitewideDiscountPercent = 12;
   const referencePrice = (price, includeCosts) => includeCosts ? Math.round(price * 1.2375) : price;
   const discountedReferencePrice = (price, discount, includeCosts) => Math.round(referencePrice(price, includeCosts) * (100 - discount) / 100);
   const referencePriceLabel = (includeCosts) => includeCosts ? 'Regular total including base tax, fees and shipping: ' : 'Regular price: ';
