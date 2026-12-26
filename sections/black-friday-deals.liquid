@@ -13,30 +13,32 @@
         {%- assign available_variants = deal.variants | where: 'available', true | sort: 'price' -%}
         {%- assign available_variant = available_variants | first -%}
         {%- assign deal_price = available_variant.price | default: deal.price -%}
-        {%- assign checkout_price = deal_price | times: 75.0 | divided_by: 100 | round -%}
+        {%- capture deal_percent -%}{%- render 'campaign-product-percent', product_id: deal.id -%}{%- endcapture -%}
+        {%- assign deal_remaining = 100.0 | minus: deal_percent -%}
+        {%- assign checkout_price = deal_price | times: deal_remaining | divided_by: 100 | round -%}
         {%- capture help_id -%}deal-price-help-{{ section.id }}-{{ forloop.index }}{%- endcapture -%}
         <div class="bf-deal-card" data-base-price="{{ deal_price }}" data-checkout-price="{{ checkout_price }}">
           <a class="bf-deal-card-link" href="{{ deal.url }}" aria-label="{{ deal.title | escape }}" aria-describedby="bf-deal-prices-{{ section.id }}-{{ forloop.index }}"></a>
           <div class="bf-deal-image">
             {%- if deal.featured_image -%}<img src="{{ deal.featured_image | image_url: width: 800 }}" width="800" height="800" alt="{{ deal.featured_image.alt | default: deal.title | escape }}" loading="lazy">{%- endif -%}
-            <span class="bf-deal-badge">{% if deal.available %}{% render 'campaign-sitewide-percent' %}% OFF{% else %}SOLD OUT{% endif %}</span>
+            <span class="bf-deal-badge">{% if deal.available %}{{ deal_percent }}% OFF{% else %}SOLD OUT{% endif %}</span>
             <span class="bf-deal-arrow" aria-hidden="true">↗</span>
           </div>
           <div class="bf-deal-info">
             <h3>{{ deal_labels[forloop.index0] }}</h3>
             <span class="bf-deal-fitment">{{ deal_fitment[forloop.index0] }}</span>
               <div class="bf-deal-prices">
-                <span class="bf-deal-price-values" id="bf-deal-prices-{{ section.id }}-{{ forloop.index }}">{% if settings.campaign_reference_totals %}{% render 'campaign-product-price', price: deal_price, varies: deal.price_varies %}{% else %}<strong>{% if deal.price_varies %}From {% endif %}{{ checkout_price | money }}</strong>{% render 'campaign-compare-price', price: deal_price %}{% endif %}</span>
+                <span class="bf-deal-price-values" id="bf-deal-prices-{{ section.id }}-{{ forloop.index }}">{% if settings.campaign_reference_totals %}{% render 'campaign-product-price', product_id: deal.id, price: deal_price, varies: deal.price_varies %}{% else %}<strong>{% if deal.price_varies %}From {% endif %}{{ checkout_price | money }}</strong>{% render 'campaign-compare-price', price: deal_price %}{% endif %}</span>
                 {% if settings.campaign_reference_totals %}{% render 'campaign-compare-help', id: help_id %}{% endif %}
               </div>
-              {% unless settings.campaign_reference_totals %}<p class="bf-deal-price-label">With {% render 'campaign-sitewide-percent' %}% off at checkout</p>{% endunless %}
+              {% unless settings.campaign_reference_totals %}<p class="bf-deal-price-label">With {{ deal_percent }}% off at checkout</p>{% endunless %}
               {% unless deal.available %}<p>View product availability</p>{% endunless %}
           </div>
         </div>
       {%- endif -%}
     {%- endfor -%}
   </div>
-  <p class="bf-deals-note">{% if settings.campaign_reference_totals %}{% render 'campaign-sitewide-percent' %}% off the crossed-out reference total. Checkout applies the {% render 'campaign-sitewide-percent' %}% Shopify discount to the original product price; checkout confirms eligible offers.{% else %}Advertised checkout prices reflect the {% render 'campaign-sitewide-percent' %}% Shopify offer. Shipping and taxes calculated at checkout.{% endif %}</p>
+  <p class="bf-deals-note">{% if settings.campaign_reference_totals %}{% render 'campaign-sitewide-percent' %}% off the crossed-out reference total. Checkout applies the {% render 'campaign-sitewide-percent' %}% Shopify discount to the original product price; checkout confirms eligible offers.{% else %}Prices shown reflect each product's listed offer. Product deals and the {% render 'campaign-sitewide-percent' %}% sitewide offer can't be combined in one order. Shipping and taxes calculated at checkout.{% endif %}</p>
 </section>
 {% schema %}
 { "name": "Sale deal picks", "settings": [] }

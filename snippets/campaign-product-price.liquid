@@ -1,4 +1,4 @@
-{%- capture sale_percent -%}{%- render 'campaign-sitewide-percent' -%}{%- endcapture -%}
+{%- capture sale_percent -%}{%- render 'campaign-product-percent', product_id: product_id -%}{%- endcapture -%}
 {%- assign sale_percent = sale_percent | plus: 0 -%}
 {%- capture sale_price -%}{%- render 'campaign-discounted-reference-price', price: price, discount: sale_percent -%}{%- endcapture -%}
 <span class="campaign-product-prices" data-campaign-product-price data-base-price="{{ price }}">

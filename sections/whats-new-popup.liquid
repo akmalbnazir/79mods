@@ -46,7 +46,7 @@
           <div class="whats-new-actions">
             <a class="button button-dark" href="{{ arrival.url }}">Shop the new arrival <span aria-hidden="true">&#8599;</span></a>
           </div>
-          <div class="whats-new-note">{% render 'campaign-product-price', price: arrival.price, varies: arrival.price_varies %}<p>Product availability varies.</p></div>
+          <div class="whats-new-note">{% render 'campaign-product-price', product_id: arrival.id, price: arrival.price, varies: arrival.price_varies %}<p>Product availability varies.</p></div>
         </div>
       </article>
     </div>

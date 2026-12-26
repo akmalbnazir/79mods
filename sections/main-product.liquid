@@ -25,7 +25,7 @@
     <script src="{{ 'placeholder-ratings.js' | asset_url }}" defer></script>
     {%- assign current_variant = product.selected_or_first_available_variant -%}
     <div class="product-pricing">
-      <div class="product-price" data-product-price>{% render 'campaign-product-price', price: current_variant.price, compare_at: current_variant.compare_at_price %}</div>
+      <div class="product-price" data-product-price>{% render 'campaign-product-price', product_id: product.id, price: current_variant.price, compare_at: current_variant.compare_at_price %}</div>
       {% if settings.campaign_reference_totals %}
         {%- capture help_id -%}product-price-help-{{ section.id }}{%- endcapture -%}
         <div class="product-reference-help" data-reference-price-note>{% render 'campaign-compare-help', id: help_id %}</div>
@@ -112,7 +112,7 @@
       idInput.value = variant.id;
       addButton.disabled = !variant.available;
       addButton.textContent = variant.available ? 'Add to cart' : 'Sold out';
-      priceEl.innerHTML = CampaignPricing.productPriceMarkup(variant.price, { enabled: includeReferenceCosts, money, compareAt: variant.compare_at_price });
+      priceEl.innerHTML = CampaignPricing.productPriceMarkup(variant.price, { discount: {% render 'campaign-product-percent', product_id: product.id %}, enabled: includeReferenceCosts, money, compareAt: variant.compare_at_price });
       if (referenceNote) {
         referenceNote.hidden = false;
       }
