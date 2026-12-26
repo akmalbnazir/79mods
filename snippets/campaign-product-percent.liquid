@@ -1,7 +1,2 @@
-{%- comment -%} 35% deals: must match the Shopify discount "Christmas Sale 35% Deals", which ends 2026-12-27 00:00 ET. {%- endcomment -%}
-{%- capture product_percent -%}{%- render 'campaign-sitewide-percent' -%}{%- endcapture -%}
-{%- assign deal_ids = '8716007899364,8777646342372,9097899966692,15410066391268' | split: ',' -%}
-{%- assign product_key = product_id | append: '' -%}
-{%- assign now_epoch = 'now' | date: '%s' | plus: 0 -%}
-{%- if deal_ids contains product_key and now_epoch < 1798347600 -%}{%- assign product_percent = 35 -%}{%- endif -%}
-{{- product_percent -}}
+{%- comment -%} Every product uses the sitewide sale percent. {%- endcomment -%}
+{%- render 'campaign-sitewide-percent' -%}

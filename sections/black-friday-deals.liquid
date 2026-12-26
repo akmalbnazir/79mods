@@ -38,7 +38,7 @@
       {%- endif -%}
     {%- endfor -%}
   </div>
-  <p class="bf-deals-note">{% if settings.campaign_reference_totals %}{% render 'campaign-sitewide-percent' %}% off the crossed-out reference total. Checkout applies the {% render 'campaign-sitewide-percent' %}% Shopify discount to the original product price; checkout confirms eligible offers.{% else %}Prices shown reflect each product's listed offer. Product deals and the {% render 'campaign-sitewide-percent' %}% sitewide offer can't be combined in one order. Shipping and taxes calculated at checkout.{% endif %}</p>
+  <p class="bf-deals-note">{% if settings.campaign_reference_totals %}{% render 'campaign-sitewide-percent' %}% off the crossed-out reference total. Checkout applies the {% render 'campaign-sitewide-percent' %}% Shopify discount to the original product price; checkout confirms eligible offers.{% else %}Advertised checkout prices reflect the {% render 'campaign-sitewide-percent' %}% Shopify offer. Shipping and taxes calculated at checkout.{% endif %}</p>
 </section>
 {% schema %}
 { "name": "Sale deal picks", "settings": [] }
