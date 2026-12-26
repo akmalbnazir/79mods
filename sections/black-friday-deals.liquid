@@ -13,7 +13,7 @@
         {%- assign available_variants = deal.variants | where: 'available', true | sort: 'price' -%}
         {%- assign available_variant = available_variants | first -%}
         {%- assign deal_price = available_variant.price | default: deal.price -%}
-        {%- assign checkout_price = deal_price | times: 80.0 | divided_by: 100 | round -%}
+        {%- assign checkout_price = deal_price | times: 75.0 | divided_by: 100 | round -%}
         {%- capture help_id -%}deal-price-help-{{ section.id }}-{{ forloop.index }}{%- endcapture -%}
         <div class="bf-deal-card" data-base-price="{{ deal_price }}" data-checkout-price="{{ checkout_price }}">
           <a class="bf-deal-card-link" href="{{ deal.url }}" aria-label="{{ deal.title | escape }}" aria-describedby="bf-deal-prices-{{ section.id }}-{{ forloop.index }}"></a>
